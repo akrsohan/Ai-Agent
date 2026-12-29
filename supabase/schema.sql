@@ -63,3 +63,9 @@ create policy "Users manage own chats"
   on public.haptic_chats for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Explicit table grants for Supabase authenticated users (RLS still enforces row ownership)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.haptic_profiles to authenticated;
+grant select, insert, update, delete on table public.haptic_projects to authenticated;
+grant select, insert, update, delete on table public.haptic_chats to authenticated;
