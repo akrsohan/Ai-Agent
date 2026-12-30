@@ -104,7 +104,18 @@
     reveals.forEach(function (el) { el.classList.add('visible'); });
   }
 
-  // 6. Subtle Animated Hero Background Canvas (60fps, ~1KB, zero video bloat)
+  // 6. Optional real hero <video> fade-in (if user adds website/assets/hero-bg.mp4)
+  var heroVideo = document.getElementById('heroVideo');
+  if (heroVideo) {
+    heroVideo.addEventListener('canplay', function () {
+      heroVideo.classList.add('ready');
+    });
+    heroVideo.addEventListener('error', function () {
+      heroVideo.style.display = 'none';
+    });
+  }
+
+  // 7. Cinematic 60fps Champagne-Gold & Light-Diamond Motion Canvas
   var canvas = document.getElementById('heroCanvas');
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (canvas && canvas.getContext && !prefersReduced) {
@@ -113,8 +124,9 @@
     var height = 0;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var nodes = [];
-    var nodeCount = 42;
+    var nodeCount = 46;
     var mouse = { x: -9999, y: -9999 };
+    var tick = 0;
 
     function resize() {
       var rect = canvas.parentElement.getBoundingClientRect();
@@ -131,23 +143,63 @@
         nodes.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.28,
+          vx: (Math.random() - 0.5) * 0.34,
           vy: (Math.random() - 0.5) * 0.28,
-          r: 1.2 + Math.random() * 1.4,
+          r: 1.4 + Math.random() * 2.0,
+          isDiamond: i % 3 === 0,
+          phase: Math.random() * Math.PI * 2,
         });
       }
     }
 
-    function getRgb() {
-      return getComputedStyle(root).getPropertyValue('--canvas-rgb').trim() || '52, 211, 153';
+    function getVar(name, fallback) {
+      return getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+    }
+
+    function drawDiamond(x, y, size, fill) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.lineTo(size * 0.8, 0);
+      ctx.lineTo(0, size);
+      ctx.lineTo(-size * 0.8, 0);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.restore();
     }
 
     function frame() {
+      tick += 0.015;
       ctx.clearRect(0, 0, width, height);
-      var rgb = getRgb();
+      var goldRgb = getVar('--canvas-rgb', '250, 204, 21');
+      var diaRgb = getVar('--canvas-diamond-rgb', '241, 245, 249');
       var isLight = root.getAttribute('data-theme') === 'light';
-      var dotAlpha = isLight ? 0.34 : 0.42;
-      var lineMax = isLight ? 0.11 : 0.14;
+      var lineMax = isLight ? 0.14 : 0.16;
+
+      // Flowing subtle ambient ribbon wave (video-like kinetic feel)
+      ctx.save();
+      ctx.beginPath();
+      for (var x = 0; x <= width; x += 24) {
+        var y = height * 0.28 + Math.sin(x * 0.0045 + tick) * 38 + Math.cos(x * 0.002 - tick * 0.7) * 20;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(' + goldRgb + ',' + (isLight ? 0.20 : 0.14) + ')';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      for (var x2 = 0; x2 <= width; x2 += 24) {
+        var y2 = height * 0.34 + Math.cos(x2 * 0.004 - tick * 0.9) * 32 + Math.sin(x2 * 0.0025 + tick) * 18;
+        if (x2 === 0) ctx.moveTo(x2, y2);
+        else ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = 'rgba(' + diaRgb + ',' + (isLight ? 0.22 : 0.12) + ')';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
 
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
@@ -156,10 +208,15 @@
         if (n.x < 0 || n.x > width) n.vx *= -1;
         if (n.y < 0 || n.y > height) n.vy *= -1;
 
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(' + rgb + ',' + dotAlpha + ')';
-        ctx.fill();
+        var shimmer = 0.65 + 0.35 * Math.sin(tick * 2.2 + n.phase);
+        if (n.isDiamond) {
+          drawDiamond(n.x, n.y, n.r * 2.1, 'rgba(' + diaRgb + ',' + (shimmer * (isLight ? 0.45 : 0.52)).toFixed(3) + ')');
+        } else {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + goldRgb + ',' + (shimmer * (isLight ? 0.42 : 0.48)).toFixed(3) + ')';
+          ctx.fill();
+        }
 
         for (var j = i + 1; j < nodes.length; j++) {
           var m = nodes[j];
@@ -170,7 +227,7 @@
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
-            ctx.strokeStyle = 'rgba(' + rgb + ',' + ((1 - dist / 135) * lineMax).toFixed(3) + ')';
+            ctx.strokeStyle = 'rgba(' + goldRgb + ',' + ((1 - dist / 135) * lineMax).toFixed(3) + ')';
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -179,11 +236,11 @@
         var mdx = n.x - mouse.x;
         var mdy = n.y - mouse.y;
         var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (mdist < 160) {
+        if (mdist < 165) {
           ctx.beginPath();
           ctx.moveTo(n.x, n.y);
           ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = 'rgba(' + rgb + ',' + ((1 - mdist / 160) * 0.24).toFixed(3) + ')';
+          ctx.strokeStyle = 'rgba(' + diaRgb + ',' + ((1 - mdist / 165) * 0.28).toFixed(3) + ')';
           ctx.lineWidth = 1;
           ctx.stroke();
         }

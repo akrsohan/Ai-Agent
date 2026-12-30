@@ -1,33 +1,34 @@
 /* ─────────────────────────────────────────────────────────────
-   Haptic Flagship Website — Carbon Graphite & Emerald System
-   Zero blue · Zero brown · Animated Canvas Backdrop
+   Haptic Flagship Website — Champagne Yellow & Light Diamond
+   Dark:  Diamond Graphite · Warm Gold · Crystalline Silver
+   Light: Soft Diamond Mist · Pale Sunlit Yellow · Amber Gold
    ───────────────────────────────────────────────────────────── */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  /* Crisp Carbon-Emerald Graphite (not pure black, not brown, not blue) */
-  --bg: #0e1210;
-  --bg-alt: #131816;
-  --surface: #181f1c;
-  --surface-2: #1f2824;
-  --border: rgba(214, 232, 224, 0.09);
-  --border-strong: rgba(214, 232, 224, 0.17);
-  --border-accent: rgba(16, 185, 129, 0.36);
+  /* Diamond-tinted charcoal with subtle warm champagne depth */
+  --bg: #121210;
+  --bg-alt: #181713;
+  --surface: rgba(30, 29, 25, 0.88);
+  --surface-2: #26241d;
+  --border: rgba(241, 240, 232, 0.11);
+  --border-strong: rgba(241, 240, 232, 0.20);
+  --border-accent: rgba(234, 179, 8, 0.42);
 
-  --ink: #f0f5f3;
-  --ink-2: #c2cec9;
-  --ink-muted: #8a9b94;
-  --ink-faint: #5c6b65;
+  --ink: #faf9f5;
+  --ink-2: #d6d3c9;
+  --ink-muted: #a39f92;
+  --ink-faint: #706c61;
 
-  /* Vivid Emerald + Soft Teal-Silver + Subtle Amber Status */
-  --accent: #10b981;
-  --accent-hover: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.13);
-  --accent-ink: #34d399;
+  /* Champagne Yellow + Light Diamond Highlights */
+  --accent: #eab308;
+  --accent-hover: #facc15;
+  --accent-soft: rgba(234, 179, 8, 0.14);
+  --accent-ink: #facc15;
 
-  --gold: #a7f3d0;            /* Crisp Mint-Silver highlight */
-  --gold-soft: rgba(167, 243, 208, 0.11);
+  --gold: #e5e7eb;            /* Crystalline Diamond Silver */
+  --gold-soft: rgba(229, 231, 235, 0.12);
 
   --ok: #34d399;
   --ok-soft: rgba(52, 211, 153, 0.13);
@@ -35,56 +36,63 @@
   --err: #fb7185;
   --err-soft: rgba(251, 113, 133, 0.13);
 
-  /* Tinted Navigation, Hero Lighting & Footer */
-  --nav-bg: rgba(14, 18, 16, 0.78);
-  --nav-border: rgba(16, 185, 129, 0.14);
-  --footer-bg: #101513;
+  /* Global Diamond + Yellow Ambient Background */
+  --page-bg:
+    radial-gradient(920px 520px at 14% 6%, rgba(250, 204, 21, 0.13), transparent 65%),
+    radial-gradient(760px 440px at 88% 14%, rgba(241, 245, 249, 0.09), transparent 65%),
+    radial-gradient(720px 420px at 50% 72%, rgba(234, 179, 8, 0.07), transparent 70%),
+    linear-gradient(180deg, #121210 0%, #171612 52%, #11110f 100%);
+
+  --nav-bg: rgba(18, 18, 16, 0.78);
+  --nav-border: rgba(234, 179, 8, 0.18);
+  --footer-bg: #141310;
 
   --hero-bg:
-    radial-gradient(820px 380px at 50% -40px, rgba(16, 185, 129, 0.18), transparent 68%),
-    radial-gradient(500px 260px at 15% 40%, rgba(52, 211, 153, 0.08), transparent 72%),
-    radial-gradient(520px 280px at 85% 32%, rgba(20, 184, 166, 0.09), transparent 72%);
+    radial-gradient(860px 420px at 50% -40px, rgba(250, 204, 21, 0.22), transparent 68%),
+    radial-gradient(540px 320px at 14% 34%, rgba(248, 250, 252, 0.10), transparent 70%),
+    radial-gradient(560px 320px at 86% 30%, rgba(234, 179, 8, 0.13), transparent 72%);
   --arch-bg:
-    radial-gradient(640px 340px at 84% 44%, rgba(16, 185, 129, 0.08), transparent 70%),
-    radial-gradient(520px 280px at 16% 74%, rgba(20, 184, 166, 0.06), transparent 70%);
-  --dl-bg: linear-gradient(135deg, #13211c 0%, #161d1a 55%, #12201d 100%);
+    radial-gradient(640px 340px at 84% 44%, rgba(250, 204, 21, 0.09), transparent 70%),
+    radial-gradient(520px 280px at 16% 74%, rgba(248, 250, 252, 0.06), transparent 70%);
+  --dl-bg: linear-gradient(135deg, #211f17 0%, #1a1a18 55%, #23221d 100%);
 
-  --btn-prim-bg: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  --btn-prim-ink: #04130d;
-  --btn-prim-shadow: 0 6px 22px -8px rgba(16, 185, 129, 0.6);
+  --btn-prim-bg: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  --btn-prim-ink: #171409;
+  --btn-prim-shadow: 0 6px 22px -8px rgba(250, 204, 21, 0.58);
 
-  --frame-shadow: 0 36px 90px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(214, 232, 224, 0.14);
-  --code-cm: #6b7d75;
-  --code-kw: #6ee7b7;
-  --code-at: #a7f3d0;
-  --code-st: #fde68a;
-  --canvas-rgb: 52, 211, 153;
+  --frame-shadow: 0 36px 90px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(250, 204, 21, 0.18);
+  --code-cm: #7d786b;
+  --code-kw: #fde047;
+  --code-at: #e5e7eb;
+  --code-st: #86efac;
+  --canvas-rgb: 250, 204, 21;
+  --canvas-diamond-rgb: 241, 245, 249;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  /* Crisp Alabaster Sage (not glare white, not brown, not blue) */
-  --bg: #f2f5f3;
-  --bg-alt: #e6ede9;
-  --surface: #fbfdfc;
-  --surface-2: #edf2ef;
-  --border: rgba(15, 38, 29, 0.10);
-  --border-strong: rgba(15, 38, 29, 0.18);
-  --border-accent: rgba(4, 120, 87, 0.34);
+  /* Soft Sunlit Yellow + Light Diamond Mist */
+  --bg: #faf8ef;
+  --bg-alt: #f4f3eb;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-2: #f7f4e6;
+  --border: rgba(39, 36, 28, 0.10);
+  --border-strong: rgba(39, 36, 28, 0.18);
+  --border-accent: rgba(180, 122, 8, 0.36);
 
-  --ink: #0f211a;
-  --ink-2: #2d4239;
-  --ink-muted: #566e64;
-  --ink-faint: #7d948a;
+  --ink: #1c1917;
+  --ink-2: #3f3a32;
+  --ink-muted: #675f52;
+  --ink-faint: #8f8778;
 
-  /* Deep Botanical Emerald */
-  --accent: #047857;
-  --accent-hover: #065f46;
-  --accent-soft: rgba(4, 120, 87, 0.09);
-  --accent-ink: #047857;
+  /* Rich Amber Gold + Diamond Silver */
+  --accent: #ca8a04;
+  --accent-hover: #a16207;
+  --accent-soft: rgba(234, 179, 8, 0.16);
+  --accent-ink: #a16207;
 
-  --gold: #0f766e;
-  --gold-soft: rgba(15, 118, 110, 0.09);
+  --gold: #475569;            /* Crisp Diamond Slate */
+  --gold-soft: rgba(226, 232, 240, 0.65);
 
   --ok: #047857;
   --ok-soft: rgba(4, 120, 87, 0.10);
@@ -92,29 +100,37 @@
   --err: #be123c;
   --err-soft: rgba(190, 18, 60, 0.09);
 
-  --nav-bg: rgba(242, 245, 243, 0.84);
-  --nav-border: rgba(4, 120, 87, 0.16);
-  --footer-bg: #e2ebe6;
+  /* Global Yellow + Light Diamond Wash */
+  --page-bg:
+    radial-gradient(960px 540px at 12% 4%, rgba(254, 240, 138, 0.58), transparent 66%),
+    radial-gradient(820px 460px at 88% 10%, rgba(226, 232, 240, 0.72), transparent 65%),
+    radial-gradient(760px 440px at 50% 62%, rgba(253, 230, 138, 0.34), transparent 72%),
+    linear-gradient(180deg, #fcfaf1 0%, #f5f7fb 50%, #fbf6e3 100%);
+
+  --nav-bg: rgba(252, 250, 241, 0.78);
+  --nav-border: rgba(202, 138, 4, 0.18);
+  --footer-bg: #f1eee2;
 
   --hero-bg:
-    radial-gradient(820px 380px at 50% -40px, rgba(16, 185, 129, 0.15), transparent 68%),
-    radial-gradient(500px 260px at 14% 38%, rgba(20, 184, 166, 0.09), transparent 72%),
-    radial-gradient(520px 280px at 86% 32%, rgba(4, 120, 87, 0.08), transparent 72%);
+    radial-gradient(880px 420px at 50% -40px, rgba(250, 204, 21, 0.30), transparent 68%),
+    radial-gradient(560px 320px at 16% 36%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(560px 320px at 86% 28%, rgba(226, 232, 240, 0.65), transparent 72%);
   --arch-bg:
-    radial-gradient(640px 340px at 84% 44%, rgba(4, 120, 87, 0.07), transparent 70%),
-    radial-gradient(520px 280px at 16% 74%, rgba(20, 184, 166, 0.06), transparent 70%);
-  --dl-bg: linear-gradient(135deg, #fbfdfc 0%, #ecf5f0 55%, #e6f2ef 100%);
+    radial-gradient(640px 340px at 84% 44%, rgba(254, 240, 138, 0.34), transparent 70%),
+    radial-gradient(540px 280px at 16% 74%, rgba(226, 232, 240, 0.55), transparent 70%);
+  --dl-bg: linear-gradient(135deg, #fffdf4 0%, #f7f9fc 52%, #fef3c7 100%);
 
-  --btn-prim-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
-  --btn-prim-ink: #ffffff;
-  --btn-prim-shadow: 0 6px 18px -8px rgba(4, 120, 87, 0.5);
+  --btn-prim-bg: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
+  --btn-prim-ink: #1c1917;
+  --btn-prim-shadow: 0 6px 20px -8px rgba(202, 138, 4, 0.45);
 
-  --frame-shadow: 0 28px 68px -24px rgba(15, 33, 26, 0.22), 0 0 0 1px rgba(15, 38, 29, 0.12);
-  --code-cm: #7d948a;
-  --code-kw: #047857;
-  --code-at: #0f766e;
-  --code-st: #92400e;
-  --canvas-rgb: 4, 120, 87;
+  --frame-shadow: 0 28px 68px -24px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(202, 138, 4, 0.16);
+  --code-cm: #8c8475;
+  --code-kw: #a16207;
+  --code-at: #475569;
+  --code-st: #047857;
+  --canvas-rgb: 202, 138, 4;
+  --canvas-diamond-rgb: 148, 163, 184;
 }
 
 *,
@@ -130,6 +146,8 @@ html {
 body {
   margin: 0;
   background-color: var(--bg);
+  background-image: var(--page-bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 15px;
@@ -341,7 +359,23 @@ a {
   position: relative;
   padding: 82px 0 76px;
   overflow: hidden;
-  background-color: var(--bg);
+  background-color: transparent;
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 500ms ease;
+}
+
+.hero-video.ready {
+  opacity: 0.32;
 }
 
 .hero-canvas {
@@ -791,7 +825,7 @@ a {
   padding: 36px 0 42px;
   border-top: 1px solid var(--nav-border);
   border-bottom: 1px solid var(--nav-border);
-  background: var(--bg-alt);
+  background: rgba(128, 124, 110, 0.06);
   overflow: hidden;
 }
 
@@ -866,7 +900,7 @@ a {
 .section {
   position: relative;
   padding: 92px 0;
-  background-color: var(--bg);
+  background-color: transparent;
 }
 
 #architecture {
@@ -874,7 +908,7 @@ a {
 }
 
 .section-alt {
-  background-color: var(--bg-alt);
+  background-color: rgba(128, 124, 110, 0.06);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
