@@ -67,6 +67,10 @@
   --code-st: #86efac;
   --canvas-rgb: 250, 204, 21;
   --canvas-diamond-rgb: 241, 245, 249;
+  --hero-grid-line: rgba(250, 245, 225, 0.06);
+  --beam-gold: rgba(250, 204, 21, 0.24);
+  --beam-diamond: rgba(241, 245, 249, 0.14);
+  --beam-core: rgba(254, 240, 138, 0.12);
 }
 
 [data-theme='light'] {
@@ -131,6 +135,10 @@
   --code-st: #047857;
   --canvas-rgb: 202, 138, 4;
   --canvas-diamond-rgb: 148, 163, 184;
+  --hero-grid-line: rgba(120, 96, 32, 0.075);
+  --beam-gold: rgba(250, 204, 21, 0.38);
+  --beam-diamond: rgba(255, 255, 255, 0.92);
+  --beam-core: rgba(253, 224, 71, 0.26);
 }
 
 *,
@@ -375,9 +383,10 @@ a {
 }
 
 .hero-video.ready {
-  opacity: 0.32;
+  opacity: 0.35;
 }
 
+/* Flagship Architectural Hero Background Layers */
 .hero-canvas {
   position: absolute;
   inset: 0;
@@ -391,13 +400,53 @@ a {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image: var(--hero-bg);
   z-index: 0;
+  background-image:
+    var(--hero-bg),
+    linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 72% at 50% 24%, #000 32%, transparent 90%);
+  mask-image: radial-gradient(ellipse 88% 72% at 50% 24%, #000 32%, transparent 90%);
+}
+
+/* Sweeping diagonal champagne & diamond prism sheen */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -28%;
+  left: -12%;
+  width: 124%;
+  height: 78%;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(45% 55% at 28% 42%, var(--beam-gold), transparent 72%),
+    radial-gradient(42% 52% at 72% 38%, var(--beam-diamond), transparent 72%),
+    radial-gradient(36% 44% at 50% 22%, var(--beam-core), transparent 74%);
+  filter: blur(48px);
+  transform-origin: center;
+  animation: hapticAurora 16s ease-in-out infinite alternate;
+}
+
+@keyframes hapticAurora {
+  0% {
+    transform: translate3d(-2%, 0, 0) scale(1) rotate(-2deg);
+    opacity: 0.88;
+  }
+  50% {
+    transform: translate3d(2%, 3%, 0) scale(1.06) rotate(1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-1%, -2%, 0) scale(1.03) rotate(-1deg);
+    opacity: 0.9;
+  }
 }
 
 .hero-inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;

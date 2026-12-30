@@ -115,7 +115,7 @@
     });
   }
 
-  // 7. Cinematic 60fps Champagne-Gold & Light-Diamond Motion Canvas
+  // 7. Flagship Volumetric Silk Aurora + Architectural Grid Light Pulses
   var canvas = document.getElementById('heroCanvas');
   var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (canvas && canvas.getContext && !prefersReduced) {
@@ -123,10 +123,10 @@
     var width = 0;
     var height = 0;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var nodes = [];
-    var nodeCount = 46;
-    var mouse = { x: -9999, y: -9999 };
-    var tick = 0;
+    var gridSize = 64;
+    var pulses = [];
+    var pointer = { x: 0.5, y: 0.25, tx: 0.5, ty: 0.25 };
+    var t = 0;
 
     function resize() {
       var rect = canvas.parentElement.getBoundingClientRect();
@@ -137,130 +137,125 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function initNodes() {
-      nodes = [];
-      for (var i = 0; i < nodeCount; i++) {
-        nodes.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.34,
-          vy: (Math.random() - 0.5) * 0.28,
-          r: 1.4 + Math.random() * 2.0,
-          isDiamond: i % 3 === 0,
-          phase: Math.random() * Math.PI * 2,
-        });
-      }
+    function spawnPulse() {
+      var horizontal = Math.random() > 0.45;
+      var maxLine = horizontal
+        ? Math.floor((height * 0.72) / gridSize)
+        : Math.floor(width / gridSize);
+      var lineIdx = Math.max(1, Math.floor(Math.random() * Math.max(2, maxLine)));
+      var forward = Math.random() > 0.5;
+      pulses.push({
+        horizontal: horizontal,
+        pos: lineIdx * gridSize,
+        progress: forward ? -180 : (horizontal ? width : height) + 180,
+        speed: (forward ? 1 : -1) * (1.8 + Math.random() * 2.2),
+        length: 110 + Math.random() * 140,
+        isDiamond: Math.random() > 0.45,
+      });
     }
 
     function getVar(name, fallback) {
       return getComputedStyle(root).getPropertyValue(name).trim() || fallback;
     }
 
-    function drawDiamond(x, y, size, fill) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.beginPath();
-      ctx.moveTo(0, -size);
-      ctx.lineTo(size * 0.8, 0);
-      ctx.lineTo(0, size);
-      ctx.lineTo(-size * 0.8, 0);
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.restore();
-    }
+    function drawFrame() {
+      t += 0.008;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-    function frame() {
-      tick += 0.015;
       ctx.clearRect(0, 0, width, height);
       var goldRgb = getVar('--canvas-rgb', '250, 204, 21');
       var diaRgb = getVar('--canvas-diamond-rgb', '241, 245, 249');
       var isLight = root.getAttribute('data-theme') === 'light';
-      var lineMax = isLight ? 0.14 : 0.16;
 
-      // Flowing subtle ambient ribbon wave (video-like kinetic feel)
+      // Soft interactive cursor spotlight (champagne + diamond sheen)
+      var sx = pointer.x * width;
+      var sy = pointer.y * height;
+      var spot = ctx.createRadialGradient(sx, sy, 0, sx, sy, 360);
+      spot.addColorStop(0, 'rgba(' + (isLight ? '255,255,255' : goldRgb) + ',' + (isLight ? 0.46 : 0.11) + ')');
+      spot.addColorStop(0.5, 'rgba(' + goldRgb + ',' + (isLight ? 0.11 : 0.045) + ')');
+      spot.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, width, height);
+
+      // Slow volumetric silk light arcs sweeping behind hero title
       ctx.save();
-      ctx.beginPath();
-      for (var x = 0; x <= width; x += 24) {
-        var y = height * 0.28 + Math.sin(x * 0.0045 + tick) * 38 + Math.cos(x * 0.002 - tick * 0.7) * 20;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = 'rgba(' + goldRgb + ',' + (isLight ? 0.20 : 0.14) + ')';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      ctx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
+      for (var a = 0; a < 3; a++) {
+        var baseY = height * (0.14 + a * 0.11);
+        var grad = ctx.createLinearGradient(0, baseY - 60, width, baseY + 60);
+        var rgb = a === 1 ? diaRgb : goldRgb;
+        grad.addColorStop(0, 'rgba(' + rgb + ',0)');
+        grad.addColorStop(0.35, 'rgba(' + rgb + ',' + (isLight ? 0.075 : 0.075) + ')');
+        grad.addColorStop(0.65, 'rgba(' + rgb + ',' + (isLight ? 0.055 : 0.055) + ')');
+        grad.addColorStop(1, 'rgba(' + rgb + ',0)');
 
-      ctx.beginPath();
-      for (var x2 = 0; x2 <= width; x2 += 24) {
-        var y2 = height * 0.34 + Math.cos(x2 * 0.004 - tick * 0.9) * 32 + Math.sin(x2 * 0.0025 + tick) * 18;
-        if (x2 === 0) ctx.moveTo(x2, y2);
-        else ctx.lineTo(x2, y2);
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        for (var x = 0; x <= width; x += 32) {
+          var wave =
+            Math.sin(x * 0.0026 + t * (1.2 + a * 0.35) + a * 1.4) * 38 +
+            Math.cos(x * 0.0014 - t * 0.8 + a) * 24;
+          ctx.lineTo(x, baseY + wave);
+        }
+        ctx.lineTo(width, baseY + 115);
+        ctx.lineTo(0, baseY + 115);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
       }
-      ctx.strokeStyle = 'rgba(' + diaRgb + ',' + (isLight ? 0.22 : 0.12) + ')';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
       ctx.restore();
 
-      for (var i = 0; i < nodes.length; i++) {
-        var n = nodes[i];
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < 0 || n.x > width) n.vx *= -1;
-        if (n.y < 0 || n.y > height) n.vy *= -1;
+      // Precision traveling light beams gliding along the 64px architectural grid
+      if (pulses.length < 7 && Math.random() < 0.045) {
+        spawnPulse();
+      }
+      for (var i = pulses.length - 1; i >= 0; i--) {
+        var p = pulses[i];
+        p.progress += p.speed;
+        var pRgb = p.isDiamond ? diaRgb : goldRgb;
+        var alpha = isLight ? 0.52 : 0.68;
 
-        var shimmer = 0.65 + 0.35 * Math.sin(tick * 2.2 + n.phase);
-        if (n.isDiamond) {
-          drawDiamond(n.x, n.y, n.r * 2.1, 'rgba(' + diaRgb + ',' + (shimmer * (isLight ? 0.45 : 0.52)).toFixed(3) + ')');
-        } else {
+        if (p.horizontal) {
+          var gx = ctx.createLinearGradient(p.progress, p.pos, p.progress + p.length, p.pos);
+          gx.addColorStop(0, 'rgba(' + pRgb + ',0)');
+          gx.addColorStop(0.5, 'rgba(' + pRgb + ',' + alpha + ')');
+          gx.addColorStop(1, 'rgba(' + pRgb + ',0)');
+          ctx.strokeStyle = gx;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(' + goldRgb + ',' + (shimmer * (isLight ? 0.42 : 0.48)).toFixed(3) + ')';
-          ctx.fill();
-        }
-
-        for (var j = i + 1; j < nodes.length; j++) {
-          var m = nodes[j];
-          var dx = n.x - m.x;
-          var dy = n.y - m.y;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 135) {
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(m.x, m.y);
-            ctx.strokeStyle = 'rgba(' + goldRgb + ',' + ((1 - dist / 135) * lineMax).toFixed(3) + ')';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-        }
-
-        var mdx = n.x - mouse.x;
-        var mdy = n.y - mouse.y;
-        var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (mdist < 165) {
-          ctx.beginPath();
-          ctx.moveTo(n.x, n.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = 'rgba(' + diaRgb + ',' + ((1 - mdist / 165) * 0.28).toFixed(3) + ')';
-          ctx.lineWidth = 1;
+          ctx.moveTo(p.progress, p.pos + 0.5);
+          ctx.lineTo(p.progress + p.length, p.pos + 0.5);
           ctx.stroke();
+          if (p.progress > width + 220 || p.progress < -p.length - 220) pulses.splice(i, 1);
+        } else {
+          var gy = ctx.createLinearGradient(p.pos, p.progress, p.pos, p.progress + p.length);
+          gy.addColorStop(0, 'rgba(' + pRgb + ',0)');
+          gy.addColorStop(0.5, 'rgba(' + pRgb + ',' + alpha + ')');
+          gy.addColorStop(1, 'rgba(' + pRgb + ',0)');
+          ctx.strokeStyle = gy;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(p.pos + 0.5, p.progress);
+          ctx.lineTo(p.pos + 0.5, p.progress + p.length);
+          ctx.stroke();
+          if (p.progress > height + 220 || p.progress < -p.length - 220) pulses.splice(i, 1);
         }
       }
 
-      window.requestAnimationFrame(frame);
+      window.requestAnimationFrame(drawFrame);
     }
 
     resize();
-    initNodes();
+    spawnPulse();
+    spawnPulse();
+    spawnPulse();
     window.addEventListener('resize', resize);
     canvas.parentElement.addEventListener('mousemove', function (e) {
       var rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
+      pointer.tx = (e.clientX - rect.left) / Math.max(1, rect.width);
+      pointer.ty = (e.clientY - rect.top) / Math.max(1, rect.height);
     });
-    canvas.parentElement.addEventListener('mouseleave', function () {
-      mouse.x = -9999;
-      mouse.y = -9999;
-    });
-    window.requestAnimationFrame(frame);
+    window.requestAnimationFrame(drawFrame);
   }
 })();
