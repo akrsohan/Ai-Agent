@@ -178,6 +178,20 @@
       ctx.fillStyle = spot;
       ctx.fillRect(0, 0, width, height);
 
+      // Concentric glowing horizon rings centered behind the hero headline
+      ctx.save();
+      var cx = width * 0.5;
+      var cy = height * 0.24;
+      for (var ring = 0; ring < 3; ring++) {
+        var radius = 210 + ring * 135 + Math.sin(t * 1.1 + ring) * 14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(' + goldRgb + ',' + ((isLight ? 0.22 : 0.14) - ring * 0.03).toFixed(3) + ')';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+      ctx.restore();
+
       // Slow volumetric silk light arcs sweeping behind hero title
       ctx.save();
       ctx.globalCompositeOperation = isLight ? 'multiply' : 'screen';
@@ -186,8 +200,8 @@
         var grad = ctx.createLinearGradient(0, baseY - 60, width, baseY + 60);
         var rgb = a === 1 ? diaRgb : goldRgb;
         grad.addColorStop(0, 'rgba(' + rgb + ',0)');
-        grad.addColorStop(0.35, 'rgba(' + rgb + ',' + (isLight ? 0.075 : 0.075) + ')');
-        grad.addColorStop(0.65, 'rgba(' + rgb + ',' + (isLight ? 0.055 : 0.055) + ')');
+        grad.addColorStop(0.35, 'rgba(' + rgb + ',' + (isLight ? 0.12 : 0.11) + ')');
+        grad.addColorStop(0.65, 'rgba(' + rgb + ',' + (isLight ? 0.08 : 0.08) + ')');
         grad.addColorStop(1, 'rgba(' + rgb + ',0)');
 
         ctx.beginPath();

@@ -1,144 +1,144 @@
 /* ─────────────────────────────────────────────────────────────
-   Haptic Flagship Website — Champagne Yellow & Light Diamond
-   Dark:  Diamond Graphite · Warm Gold · Crystalline Silver
-   Light: Soft Diamond Mist · Pale Sunlit Yellow · Amber Gold
+   Haptic Flagship Website — Signature #FCC6BB Rose-Peach System
+   Dark:  Velvet Charcoal · #FCC6BB Peach · Soft Pearl
+   Light: Blush Pearl · #FCC6BB Signature Tint · Deep Espresso
    ───────────────────────────────────────────────────────────── */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  /* Diamond-tinted charcoal with subtle warm champagne depth */
-  --bg: #121210;
-  --bg-alt: #181713;
-  --surface: rgba(30, 29, 25, 0.88);
-  --surface-2: #26241d;
-  --border: rgba(241, 240, 232, 0.11);
-  --border-strong: rgba(241, 240, 232, 0.20);
-  --border-accent: rgba(234, 179, 8, 0.42);
+  /* Rich velvet charcoal tailored to make #FCC6BB shine */
+  --bg: #141010;
+  --bg-alt: #1a1414;
+  --surface: rgba(33, 25, 25, 0.88);
+  --surface-2: #2b2121;
+  --border: rgba(252, 198, 187, 0.14);
+  --border-strong: rgba(252, 198, 187, 0.26);
+  --border-accent: rgba(252, 198, 187, 0.52);
 
-  --ink: #faf9f5;
-  --ink-2: #d6d3c9;
-  --ink-muted: #a39f92;
-  --ink-faint: #706c61;
+  --ink: #fdf6f4;
+  --ink-2: #e3cfc9;
+  --ink-muted: #b09892;
+  --ink-faint: #7d6863;
 
-  /* Champagne Yellow + Light Diamond Highlights */
-  --accent: #eab308;
-  --accent-hover: #facc15;
-  --accent-soft: rgba(234, 179, 8, 0.14);
-  --accent-ink: #facc15;
+  /* Exact user-requested signature color: #FCC6BB */
+  --accent: #fcc6bb;
+  --accent-hover: #ffd6ce;
+  --accent-soft: rgba(252, 198, 187, 0.15);
+  --accent-ink: #fcc6bb;
 
-  --gold: #e5e7eb;            /* Crystalline Diamond Silver */
-  --gold-soft: rgba(229, 231, 235, 0.12);
+  --gold: #f6dfd9;            /* Soft Pearl-Blush highlight */
+  --gold-soft: rgba(252, 198, 187, 0.12);
 
-  --ok: #34d399;
-  --ok-soft: rgba(52, 211, 153, 0.13);
+  --ok: #5eead4;
+  --ok-soft: rgba(94, 234, 212, 0.12);
 
   --err: #fb7185;
   --err-soft: rgba(251, 113, 133, 0.13);
 
-  /* Global Diamond + Yellow Ambient Background */
+  /* Global #FCC6BB Ambient Background */
   --page-bg:
-    radial-gradient(920px 520px at 14% 6%, rgba(250, 204, 21, 0.13), transparent 65%),
-    radial-gradient(760px 440px at 88% 14%, rgba(241, 245, 249, 0.09), transparent 65%),
-    radial-gradient(720px 420px at 50% 72%, rgba(234, 179, 8, 0.07), transparent 70%),
-    linear-gradient(180deg, #121210 0%, #171612 52%, #11110f 100%);
+    radial-gradient(940px 540px at 14% 6%, rgba(252, 198, 187, 0.20), transparent 65%),
+    radial-gradient(780px 460px at 88% 12%, rgba(252, 198, 187, 0.12), transparent 65%),
+    radial-gradient(720px 420px at 50% 70%, rgba(252, 198, 187, 0.09), transparent 72%),
+    linear-gradient(180deg, #141010 0%, #1b1414 52%, #130f0f 100%);
 
-  --nav-bg: rgba(18, 18, 16, 0.78);
-  --nav-border: rgba(234, 179, 8, 0.18);
-  --footer-bg: #141310;
+  --nav-bg: rgba(20, 16, 16, 0.78);
+  --nav-border: rgba(252, 198, 187, 0.20);
+  --footer-bg: #171212;
 
   --hero-bg:
-    radial-gradient(860px 420px at 50% -40px, rgba(250, 204, 21, 0.22), transparent 68%),
-    radial-gradient(540px 320px at 14% 34%, rgba(248, 250, 252, 0.10), transparent 70%),
-    radial-gradient(560px 320px at 86% 30%, rgba(234, 179, 8, 0.13), transparent 72%);
+    radial-gradient(880px 420px at 50% -20px, rgba(252, 198, 187, 0.30), transparent 68%),
+    radial-gradient(560px 320px at 16% 36%, rgba(252, 198, 187, 0.14), transparent 70%),
+    radial-gradient(560px 320px at 84% 32%, rgba(255, 224, 217, 0.12), transparent 72%);
   --arch-bg:
-    radial-gradient(640px 340px at 84% 44%, rgba(250, 204, 21, 0.09), transparent 70%),
-    radial-gradient(520px 280px at 16% 74%, rgba(248, 250, 252, 0.06), transparent 70%);
-  --dl-bg: linear-gradient(135deg, #211f17 0%, #1a1a18 55%, #23221d 100%);
+    radial-gradient(640px 340px at 84% 44%, rgba(252, 198, 187, 0.11), transparent 70%),
+    radial-gradient(520px 280px at 16% 74%, rgba(252, 198, 187, 0.08), transparent 70%);
+  --dl-bg: linear-gradient(135deg, #281d1b 0%, #1d1515 55%, #2a1e1c 100%);
 
-  --btn-prim-bg: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-  --btn-prim-ink: #171409;
-  --btn-prim-shadow: 0 6px 22px -8px rgba(250, 204, 21, 0.58);
+  --btn-prim-bg: linear-gradient(135deg, #fcc6bb 0%, #f5ada0 100%);
+  --btn-prim-ink: #1e1311;
+  --btn-prim-shadow: 0 8px 24px -8px rgba(252, 198, 187, 0.55);
 
-  --frame-shadow: 0 36px 90px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(250, 204, 21, 0.18);
-  --code-cm: #7d786b;
-  --code-kw: #fde047;
-  --code-at: #e5e7eb;
-  --code-st: #86efac;
-  --canvas-rgb: 250, 204, 21;
-  --canvas-diamond-rgb: 241, 245, 249;
-  --hero-grid-line: rgba(250, 245, 225, 0.06);
-  --beam-gold: rgba(250, 204, 21, 0.24);
-  --beam-diamond: rgba(241, 245, 249, 0.14);
-  --beam-core: rgba(254, 240, 138, 0.12);
+  --frame-shadow: 0 36px 90px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(252, 198, 187, 0.24);
+  --code-cm: #8c756f;
+  --code-kw: #fcc6bb;
+  --code-at: #f6e2dc;
+  --code-st: #99f6e4;
+  --canvas-rgb: 252, 198, 187;
+  --canvas-diamond-rgb: 255, 240, 236;
+  --hero-grid-line: rgba(252, 198, 187, 0.09);
+  --beam-gold: rgba(252, 198, 187, 0.34);
+  --beam-diamond: rgba(255, 235, 230, 0.20);
+  --beam-core: rgba(252, 198, 187, 0.22);
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  /* Soft Sunlit Yellow + Light Diamond Mist */
-  --bg: #faf8ef;
-  --bg-alt: #f4f3eb;
-  --surface: rgba(255, 255, 255, 0.86);
-  --surface-2: #f7f4e6;
-  --border: rgba(39, 36, 28, 0.10);
-  --border-strong: rgba(39, 36, 28, 0.18);
-  --border-accent: rgba(180, 122, 8, 0.36);
+  /* Signature #FCC6BB Peach-Blush Light Theme */
+  --bg: #fff2ef;
+  --bg-alt: #fce4df;
+  --surface: rgba(255, 252, 251, 0.88);
+  --surface-2: #fdeae6;
+  --border: rgba(138, 66, 54, 0.14);
+  --border-strong: rgba(138, 66, 54, 0.24);
+  --border-accent: rgba(186, 82, 66, 0.42);
 
-  --ink: #1c1917;
-  --ink-2: #3f3a32;
-  --ink-muted: #675f52;
-  --ink-faint: #8f8778;
+  --ink: #241614;
+  --ink-2: #4a332f;
+  --ink-muted: #70524c;
+  --ink-faint: #967872;
 
-  /* Rich Amber Gold + Diamond Silver */
-  --accent: #ca8a04;
-  --accent-hover: #a16207;
-  --accent-soft: rgba(234, 179, 8, 0.16);
-  --accent-ink: #a16207;
+  /* Exact #FCC6BB fills + accessible deep rose-brown text ink */
+  --accent: #fcc6bb;
+  --accent-hover: #f7b6a8;
+  --accent-soft: rgba(252, 198, 187, 0.45);
+  --accent-ink: #a84232;
 
-  --gold: #475569;            /* Crisp Diamond Slate */
-  --gold-soft: rgba(226, 232, 240, 0.65);
+  --gold: #8c3d30;
+  --gold-soft: rgba(252, 198, 187, 0.42);
 
-  --ok: #047857;
-  --ok-soft: rgba(4, 120, 87, 0.10);
+  --ok: #0f766e;
+  --ok-soft: rgba(15, 118, 110, 0.10);
 
   --err: #be123c;
   --err-soft: rgba(190, 18, 60, 0.09);
 
-  /* Global Yellow + Light Diamond Wash */
+  /* Global Soft #FCC6BB Background Wash */
   --page-bg:
-    radial-gradient(960px 540px at 12% 4%, rgba(254, 240, 138, 0.58), transparent 66%),
-    radial-gradient(820px 460px at 88% 10%, rgba(226, 232, 240, 0.72), transparent 65%),
-    radial-gradient(760px 440px at 50% 62%, rgba(253, 230, 138, 0.34), transparent 72%),
-    linear-gradient(180deg, #fcfaf1 0%, #f5f7fb 50%, #fbf6e3 100%);
+    radial-gradient(980px 560px at 10% 4%, rgba(252, 198, 187, 0.72), transparent 64%),
+    radial-gradient(840px 480px at 90% 10%, rgba(252, 198, 187, 0.56), transparent 65%),
+    radial-gradient(760px 440px at 50% 62%, rgba(252, 198, 187, 0.42), transparent 72%),
+    linear-gradient(180deg, #fff5f3 0%, #fde6e1 52%, #fff1ee 100%);
 
-  --nav-bg: rgba(252, 250, 241, 0.78);
-  --nav-border: rgba(202, 138, 4, 0.18);
-  --footer-bg: #f1eee2;
+  --nav-bg: rgba(252, 198, 187, 0.52);
+  --nav-border: rgba(186, 82, 66, 0.20);
+  --footer-bg: #f9d8d1;
 
   --hero-bg:
-    radial-gradient(880px 420px at 50% -40px, rgba(250, 204, 21, 0.30), transparent 68%),
-    radial-gradient(560px 320px at 16% 36%, rgba(255, 255, 255, 0.85), transparent 70%),
-    radial-gradient(560px 320px at 86% 28%, rgba(226, 232, 240, 0.65), transparent 72%);
+    radial-gradient(880px 420px at 50% -20px, rgba(252, 198, 187, 0.85), transparent 68%),
+    radial-gradient(560px 320px at 16% 36%, rgba(255, 255, 255, 0.72), transparent 70%),
+    radial-gradient(560px 320px at 84% 28%, rgba(252, 198, 187, 0.65), transparent 72%);
   --arch-bg:
-    radial-gradient(640px 340px at 84% 44%, rgba(254, 240, 138, 0.34), transparent 70%),
-    radial-gradient(540px 280px at 16% 74%, rgba(226, 232, 240, 0.55), transparent 70%);
-  --dl-bg: linear-gradient(135deg, #fffdf4 0%, #f7f9fc 52%, #fef3c7 100%);
+    radial-gradient(640px 340px at 84% 44%, rgba(252, 198, 187, 0.48), transparent 70%),
+    radial-gradient(540px 280px at 16% 74%, rgba(255, 255, 255, 0.55), transparent 70%);
+  --dl-bg: linear-gradient(135deg, #fcc6bb 0%, #fde4de 52%, #fff5f3 100%);
 
-  --btn-prim-bg: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-  --btn-prim-ink: #1c1917;
-  --btn-prim-shadow: 0 6px 20px -8px rgba(202, 138, 4, 0.45);
+  --btn-prim-bg: linear-gradient(135deg, #fcc6bb 0%, #f5ada0 100%);
+  --btn-prim-ink: #241614;
+  --btn-prim-shadow: 0 6px 20px -8px rgba(186, 82, 66, 0.45);
 
-  --frame-shadow: 0 28px 68px -24px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(202, 138, 4, 0.16);
-  --code-cm: #8c8475;
-  --code-kw: #a16207;
-  --code-at: #475569;
-  --code-st: #047857;
-  --canvas-rgb: 202, 138, 4;
-  --canvas-diamond-rgb: 148, 163, 184;
-  --hero-grid-line: rgba(120, 96, 32, 0.075);
-  --beam-gold: rgba(250, 204, 21, 0.38);
-  --beam-diamond: rgba(255, 255, 255, 0.92);
-  --beam-core: rgba(253, 224, 71, 0.26);
+  --frame-shadow: 0 28px 68px -24px rgba(110, 48, 38, 0.22), 0 0 0 1px rgba(186, 82, 66, 0.22);
+  --code-cm: #91736d;
+  --code-kw: #a84232;
+  --code-at: #7c3f34;
+  --code-st: #0f766e;
+  --canvas-rgb: 214, 114, 96;
+  --canvas-diamond-rgb: 255, 255, 255;
+  --hero-grid-line: rgba(168, 66, 50, 0.09);
+  --beam-gold: rgba(252, 198, 187, 0.85);
+  --beam-diamond: rgba(255, 255, 255, 0.90);
+  --beam-core: rgba(252, 198, 187, 0.58);
 }
 
 *,
@@ -814,17 +814,17 @@ a {
 .pv-url { flex: 1; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); font-family: 'JetBrains Mono', monospace; color: var(--ink-muted); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-vp { color: var(--ink-faint); }
 
-.pv-canvas { flex: 1; background: #e8eeea; padding: 16px; display: flex; }
-.pv-site { flex: 1; background: #fcfefd; border: 1px solid #cbd8d2; border-radius: 8px; padding: 16px 20px; color: #0f211a; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
-.pv-site-nav { display: flex; justify-content: space-between; font-size: 10.5px; border-bottom: 1px solid #dce6e1; padding-bottom: 8px; }
-.pv-site-nav span { color: #566e64; }
-.pv-kicker { font-size: 9px; letter-spacing: 0.12em; color: #047857; font-weight: 600; }
+.pv-canvas { flex: 1; background: #fce4df; padding: 16px; display: flex; }
+.pv-site { flex: 1; background: #fffbfa; border: 1px solid #f0cbc3; border-radius: 8px; padding: 16px 20px; color: #241614; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
+.pv-site-nav { display: flex; justify-content: space-between; font-size: 10.5px; border-bottom: 1px solid #f2dad5; padding-bottom: 8px; }
+.pv-site-nav span { color: #70524c; }
+.pv-kicker { font-size: 9px; letter-spacing: 0.12em; color: #a84232; font-weight: 600; }
 .pv-site-hero h3 { margin: 4px 0 6px; font-size: 20px; letter-spacing: -0.02em; }
-.pv-site-hero p { margin: 0 0 10px; font-size: 11px; color: #43574f; }
-.pv-cta { display: inline-block; padding: 5px 12px; border-radius: 5px; background: #047857; color: #fff; font-size: 10.5px; font-weight: 500; }
+.pv-site-hero p { margin: 0 0 10px; font-size: 11px; color: #5c433e; }
+.pv-cta { display: inline-block; padding: 5px 12px; border-radius: 5px; background: #fcc6bb; color: #241614; font-size: 10.5px; font-weight: 600; }
 .pv-site-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.pv-site-cards div { border: 1px solid #dce6e1; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; font-size: 10px; background: #fff; }
-.pv-site-cards span { color: #566e64; }
+.pv-site-cards div { border: 1px solid #f2dad5; border-radius: 6px; padding: 8px 10px; display: flex; justify-content: space-between; font-size: 10px; background: #fff; }
+.pv-site-cards span { color: #70524c; }
 
 /* Pipeline Pane */
 .pipe-view { padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
