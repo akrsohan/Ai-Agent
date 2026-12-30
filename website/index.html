@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Haptic is a local-first AI desktop development environment for Windows. One workspace for multiple AI providers, coding agents, Git, GitHub, and MCP plugins."
+    />
+    <title>Haptic — Local-First AI Desktop Development Environment</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="#top" class="brand">
+          <span class="brand-mark">H</span>
+          <span class="brand-name">Haptic</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#download">Download</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button
+            type="button"
+            id="themeToggle"
+            class="btn btn-ghost btn-icon"
+            aria-label="Toggle color theme"
+            title="Toggle Light / Dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+          <a
+            href="https://github.com/akrsohan/Ai-Agent"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary nav-github"
+          >
+            GitHub
+          </a>
+          <a href="#download" class="btn btn-primary">Download</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">Desktop IDE · Windows 10/11 (x64) · v0.1.0</div>
+            <h1>One desktop workspace for multi-provider AI development.</h1>
+            <p class="hero-sub">
+              Haptic brings multiple AI providers, approval-based coding agents, an integrated
+              terminal, live website preview, Git, GitHub, and MCP plugins into a single
+              local-first desktop application. Your source code stays on your computer.
+            </p>
+            <div class="hero-cta">
+              <a
+                href="https://github.com/akrsohan/Ai-Agent/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary btn-lg"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download for Windows
+              </a>
+              <a
+                href="https://github.com/akrsohan/Ai-Agent"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-secondary btn-lg"
+              >
+                View Source Code
+              </a>
+            </div>
+            <p class="hero-note">
+              Free to download · Bring Your Own API Key (BYOK) or local Ollama · macOS &amp; Linux planned
+            </p>
+          </div>
+
+          <!-- Formal 3-Pane Application Mockup -->
+          <div class="app-preview" aria-label="Haptic desktop workspace preview">
+            <div class="app-titlebar">
+              <div class="app-title-left">
+                <span class="mini-mark">H</span>
+                <span>Haptic</span>
+                <span class="muted">/</span>
+                <span class="secondary">alif-store</span>
+              </div>
+              <div class="app-title-center">Search commands… &nbsp;Ctrl+K</div>
+              <div class="app-title-right">
+                <span class="pill-preview">Preview</span>
+                <span class="win-dots">
+                  <i></i><i></i><i></i>
+                </span>
+              </div>
+            </div>
+            <div class="app-body">
+              <div class="app-rail">
+                <span class="rail-dot active"></span>
+                <span class="rail-dot"></span>
+                <span class="rail-dot"></span>
+                <span class="rail-dot"></span>
+                <span class="rail-dot"></span>
+              </div>
+              <div class="app-explorer">
+                <div class="pane-label">EXPLORER</div>
+                <div class="tree-item">▾ src</div>
+                <div class="tree-item indent active">index.html</div>
+                <div class="tree-item indent">styles.css</div>
+                <div class="tree-item indent">app.js</div>
+                <div class="tree-item">package.json</div>
+                <div class="tree-item">README.md</div>
+              </div>
+              <div class="app-editor">
+                <div class="editor-tabs">
+                  <span class="tab active">index.html</span>
+                  <span class="tab">Live Preview</span>
+                </div>
+                <pre class="code-sample"><code><span class="c">&lt;!-- Local-first project file --&gt;</span>
+<span class="k">&lt;section</span> <span class="t">class</span>=<span class="s">"hero"</span><span class="k">&gt;</span>
+  <span class="k">&lt;h1&gt;</span>Alif Store<span class="k">&lt;/h1&gt;</span>
+  <span class="k">&lt;p&gt;</span>Modern storefront built locally.<span class="k">&lt;/p&gt;</span>
+  <span class="k">&lt;button&gt;</span>Shop Now<span class="k">&lt;/button&gt;</span>
+<span class="k">&lt;/section&gt;</span></code></pre>
+                <div class="app-terminal">
+                  <div class="pane-label">TERMINAL &nbsp;·&nbsp; EVENT LOG</div>
+                  <div class="term-line"><span class="accent-txt">&gt;</span> git status</div>
+                  <div class="term-out">On branch main — 1 file staged</div>
+                </div>
+              </div>
+              <div class="app-assistant">
+                <div class="pane-label">AGENT &nbsp;·&nbsp; FAILOVER ON</div>
+                <div class="msg user">Add a responsive product grid to index.html.</div>
+                <div class="msg bot">
+                  <div class="msg-head">gemini · gemini-2.5-flash</div>
+                  <div class="action-box">
+                    <span class="action-tag">WRITE FILE</span>
+                    <span class="action-path">src/index.html</span>
+                    <div class="action-btns">
+                      <span>Reject</span>
+                      <span class="apply">Apply</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="app-status">
+              <span>● Local-First</span>
+              <span>gemini-2.5-flash &nbsp;|&nbsp; Failover: On</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Specifications Strip -->
+      <section class="spec-strip">
+        <div class="container spec-grid">
+          <div class="spec-item">
+            <div class="spec-value">8+</div>
+            <div class="spec-label">AI Providers &amp; Local Ollama</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-value">100%</div>
+            <div class="spec-label">Local Source Code Storage</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-value">MCP</div>
+            <div class="spec-label">Universal Plugin Engine</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-value">Git</div>
+            <div class="spec-label">Built-in Diffs &amp; Worktrees</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Engineered for real development workflows</h2>
+            <p>
+              Built with a calm, formal interface inspired by traditional desktop IDEs—without
+              unnecessary clutter or vendor lock-in.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card">
+              <h3>Local-First Architecture</h3>
+              <p>
+                Projects remain on your computer. Only account metadata and chat history sync if
+                you optionally connect your own Supabase Cloud account.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Multi-Provider &amp; Auto Failover</h3>
+              <p>
+                Connect OpenAI, Gemini, Anthropic Claude, DeepSeek, Grok, OpenRouter, Mistral, or
+                local Ollama. Automatic failover switches models on high demand or rate limits.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Approval-Based Coding Agent</h3>
+              <p>
+                Switch between Chat and Agent mode. Review proposed file writes, deletions, and
+                terminal commands with explicit Apply / Reject controls.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Built-in Live Website Preview</h3>
+              <p>
+                Preview local HTML files or running dev servers directly inside Haptic with desktop
+                and mobile viewport toggles—while keeping the terminal open.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Source Control &amp; GitHub</h3>
+              <p>
+                Initialize repositories, manage branches, stage changes, inspect inline diffs,
+                commit, pull, push, and create GitHub repositories from one panel.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Universal Plugin &amp; MCP Engine</h3>
+              <p>
+                One manifest-driven registry and MCP stdio host supports databases, deployment
+                platforms, docs, and custom tool servers without rebuilding the app.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Multi-Agent Pipeline &amp; Memory</h3>
+              <p>
+                Assign Architect, Developer, Designer, Reviewer, Tester, and DevOps roles, run
+                sequential handoff pipelines, and store persistent project memory locally.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>OS-Encrypted Credentials</h3>
+              <p>
+                API keys and integration tokens are encrypted at rest with Windows DPAPI /
+                <code>safeStorage</code> and are never stored in plaintext config files.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Resizable Workspace &amp; Themes</h3>
+              <p>
+                Drag to resize the Explorer, Assistant, and Terminal panes. Includes refined Dark
+                and Light themes plus a keyboard-driven Command Palette (<code>Ctrl+K</code>).
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workflow Section -->
+      <section id="workflow" class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <h2>Get started in three steps</h2>
+            <p>Install once, connect your own authorized AI credentials, and start building.</p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">01</div>
+              <h3>Install Haptic on Windows</h3>
+              <p>
+                Download the installer from GitHub Releases and run
+                <code>Haptic-Setup-0.1.0.exe</code>.
+              </p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">02</div>
+              <h3>Connect AI Providers</h3>
+              <p>
+                Use the guided Connect window to open the official API key portal, paste your key,
+                or auto-detect local Ollama models.
+              </p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">03</div>
+              <h3>Open a Folder &amp; Build</h3>
+              <p>
+                Open any local project directory, collaborate with agents, preview changes live,
+                and push directly to GitHub.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download Section -->
+      <section id="download" class="section">
+        <div class="container">
+          <div class="download-panel">
+            <div class="download-copy">
+              <div class="eyebrow">Latest Release · v0.1.0 (Beta)</div>
+              <h2>Download Haptic for Windows</h2>
+              <p>
+                Standard NSIS installer for 64-bit Windows 10 and Windows 11. Includes desktop and
+                Start Menu shortcuts.
+              </p>
+              <div class="hero-cta">
+                <a
+                  href="https://github.com/akrsohan/Ai-Agent/releases/latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-lg"
+                >
+                  Download Haptic-Setup-0.1.0.exe
+                </a>
+                <a
+                  href="https://github.com/akrsohan/Ai-Agent/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-secondary btn-lg"
+                >
+                  All Releases
+                </a>
+              </div>
+              <p class="smartscreen-note">
+                Note: This early beta installer is not yet code-signed. If Windows SmartScreen
+                shows a warning on first launch, click <strong>More info → Run anyway</strong>.
+              </p>
+            </div>
+
+            <div class="req-box">
+              <div class="req-title">System Requirements</div>
+              <dl class="req-list">
+                <div>
+                  <dt>Operating System</dt>
+                  <dd>Windows 10 / 11 (64-bit)</dd>
+                </div>
+                <div>
+                  <dt>Memory (RAM)</dt>
+                  <dd>4 GB minimum (8 GB recommended)</dd>
+                </div>
+                <div>
+                  <dt>Disk Space</dt>
+                  <dd>~300 MB free space</dd>
+                </div>
+                <div>
+                  <dt>Optional Tools</dt>
+                  <dd>Git CLI, Node.js (for MCP), Ollama</dd>
+                </div>
+                <div>
+                  <dt>Other Platforms</dt>
+                  <dd>macOS &amp; Linux planned</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section id="faq" class="section section-alt">
+        <div class="container faq-wrap">
+          <div class="section-head">
+            <h2>Frequently asked questions</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Does Haptic upload my source code to a cloud server?</summary>
+              <p>
+                No. Haptic is local-first. Your project files, folders, and Git repositories remain
+                on your computer. Context is sent directly to the external AI provider you select
+                only when you submit a request.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Is Haptic free to use?</summary>
+              <p>
+                The Haptic desktop application is free during beta. If you connect paid cloud AI
+                APIs (OpenAI, Gemini, Anthropic, etc.), you pay those providers directly through
+                your own API key. You can also run free local models with Ollama.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Can I log in with my consumer ChatGPT Plus or Claude Pro subscription?</summary>
+              <p>
+                No. Major AI providers restrict consumer subscription OAuth tokens from being used
+                in third-party desktop apps. Haptic supports only compliant methods: official API
+                keys (BYOK) and local runtimes like Ollama.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Can I run Haptic from source code?</summary>
+              <p>
+                Yes. Clone the GitHub repository, run <code>npm install</code>, and launch the app
+                with <code>npm start</code>. To generate the Windows installer yourself, run
+                <code>npm run build:win</code>.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <span class="brand-mark">H</span>
+          <span>Haptic</span>
+          <span class="footer-muted">· Build Beyond Limits.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#features">Features</a>
+          <a href="#download">Download</a>
+          <a href="https://github.com/akrsohan/Ai-Agent" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/akrsohan/Ai-Agent/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
