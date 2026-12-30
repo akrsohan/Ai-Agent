@@ -70,6 +70,7 @@
     <main id="top">
       <!-- HERO -->
       <section class="hero">
+        <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="container hero-inner">
           <a href="#download" class="announcement reveal">
@@ -368,7 +369,7 @@
         </div>
       </section>
 
-      <!-- Provider & Ecosystem Scrolling Ticker (Marquee) -->
+      <!-- Provider & Ecosystem Seamless Borderless Logo Marquee -->
       <section class="ecosystem" aria-label="Supported AI providers and integrations">
         <div class="container">
           <div class="eco-label">WORKS WITH YOUR FAVORITE PROVIDERS &amp; TOOLS</div>
@@ -376,32 +377,105 @@
         <div class="marquee-viewport">
           <div class="marquee-track">
             <div class="marquee-group">
-              <span class="eco-chip"><i style="background:#dc6b43"></i>OpenAI</span>
-              <span class="eco-chip"><i style="background:#d4a259"></i>Google Gemini</span>
-              <span class="eco-chip"><i style="background:#e07a52"></i>Anthropic Claude</span>
-              <span class="eco-chip"><i style="background:#b88655"></i>DeepSeek</span>
-              <span class="eco-chip"><i style="background:#a39b90"></i>xAI Grok</span>
-              <span class="eco-chip"><i style="background:#d97736"></i>Mistral</span>
-              <span class="eco-chip"><i style="background:#c99a4b"></i>OpenRouter</span>
-              <span class="eco-chip"><i style="background:#4ea885"></i>Ollama</span>
-              <span class="eco-chip"><i style="background:#e7dfd4"></i>GitHub</span>
-              <span class="eco-chip"><i style="background:#3e9975"></i>Supabase</span>
-              <span class="eco-chip"><i style="background:#d96b43"></i>Vercel</span>
-              <span class="eco-chip"><i style="background:#d4a259"></i>MCP Protocol</span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 19.5 7v10L12 21.5 4.5 17V7L12 2.5Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+                <span>OpenAI</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z"/></svg>
+                <span>Google Gemini</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+                <span>Anthropic Claude</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-6 7.5-7 11-5 2.2 1.2 4 1 7-1-1 5-4 10-9.5 11C7 18.8 4.2 16.5 3 13Z"/><circle cx="14.5" cy="11.5" r="1" fill="currentColor"/></svg>
+                <span>DeepSeek</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 3h3.2l5.3 7.6L18 3h2.2l-6.6 9L20.5 21h-3.3l-5.7-8.1L5.6 21H3.4l7-9.6L4 3Z"/></svg>
+                <span>xAI Grok</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 5h4v4H3V5Zm14 0h4v4h-4V5ZM7 9h4v4H7V9Zm6 0h4v4h-4V9ZM3 13h4v6H3v-6Zm7 0h4v6h-4v-6Zm7 0h4v6h-4v-6Z"/></svg>
+                <span>Mistral</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6.5" r="2.2"/><circle cx="19" cy="17.5" r="2.2"/><path d="M7.2 11.2 16.8 7.3M7.2 12.8l9.6 3.9"/></svg>
+                <span>OpenRouter</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V5.5a1.5 1.5 0 0 1 3 0V9h2V5.5a1.5 1.5 0 0 1 3 0V10a5 5 0 0 1 2 4v5H6v-5a5 5 0 0 1 2-4Z"/><circle cx="10.2" cy="13.5" r=".7" fill="currentColor"/><circle cx="13.8" cy="13.5" r=".7" fill="currentColor"/></svg>
+                <span>Ollama</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .8C5.8.8.8 5.8.8 12c0 4.9 3.2 9.1 7.6 10.6.6.1.8-.2.8-.5v-2c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3.1 1.1a10.6 10.6 0 0 1 5.6 0c2.2-1.4 3.1-1.1 3.1-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5.1 5.5.4.3.8 1 .8 2.1v3c0 .3.2.6.8.5 4.4-1.5 7.6-5.7 7.6-10.6C23.2 5.8 18.2.8 12 .8Z"/></svg>
+                <span>GitHub</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13.2 2.2c.4-.5 1.3-.2 1.3.5v8h6.4c.8 0 1.2.9.7 1.5L10.8 21.8c-.4.5-1.3.2-1.3-.5v-8H3.1c-.8 0-1.2-.9-.7-1.5L13.2 2.2Z"/></svg>
+                <span>Supabase</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 3.5 22 20.5H2L12 3.5Z"/></svg>
+                <span>Vercel</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+                <span>MCP</span>
+              </span>
             </div>
+
             <div class="marquee-group" aria-hidden="true">
-              <span class="eco-chip"><i style="background:#dc6b43"></i>OpenAI</span>
-              <span class="eco-chip"><i style="background:#d4a259"></i>Google Gemini</span>
-              <span class="eco-chip"><i style="background:#e07a52"></i>Anthropic Claude</span>
-              <span class="eco-chip"><i style="background:#b88655"></i>DeepSeek</span>
-              <span class="eco-chip"><i style="background:#a39b90"></i>xAI Grok</span>
-              <span class="eco-chip"><i style="background:#d97736"></i>Mistral</span>
-              <span class="eco-chip"><i style="background:#c99a4b"></i>OpenRouter</span>
-              <span class="eco-chip"><i style="background:#4ea885"></i>Ollama</span>
-              <span class="eco-chip"><i style="background:#e7dfd4"></i>GitHub</span>
-              <span class="eco-chip"><i style="background:#3e9975"></i>Supabase</span>
-              <span class="eco-chip"><i style="background:#d96b43"></i>Vercel</span>
-              <span class="eco-chip"><i style="background:#d4a259"></i>MCP Protocol</span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 19.5 7v10L12 21.5 4.5 17V7L12 2.5Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+                <span>OpenAI</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z"/></svg>
+                <span>Google Gemini</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg>
+                <span>Anthropic Claude</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3-6 7.5-7 11-5 2.2 1.2 4 1 7-1-1 5-4 10-9.5 11C7 18.8 4.2 16.5 3 13Z"/><circle cx="14.5" cy="11.5" r="1" fill="currentColor"/></svg>
+                <span>DeepSeek</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 3h3.2l5.3 7.6L18 3h2.2l-6.6 9L20.5 21h-3.3l-5.7-8.1L5.6 21H3.4l7-9.6L4 3Z"/></svg>
+                <span>xAI Grok</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 5h4v4H3V5Zm14 0h4v4h-4V5ZM7 9h4v4H7V9Zm6 0h4v4h-4V9ZM3 13h4v6H3v-6Zm7 0h4v6h-4v-6Zm7 0h4v6h-4v-6Z"/></svg>
+                <span>Mistral</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6.5" r="2.2"/><circle cx="19" cy="17.5" r="2.2"/><path d="M7.2 11.2 16.8 7.3M7.2 12.8l9.6 3.9"/></svg>
+                <span>OpenRouter</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V5.5a1.5 1.5 0 0 1 3 0V9h2V5.5a1.5 1.5 0 0 1 3 0V10a5 5 0 0 1 2 4v5H6v-5a5 5 0 0 1 2-4Z"/><circle cx="10.2" cy="13.5" r=".7" fill="currentColor"/><circle cx="13.8" cy="13.5" r=".7" fill="currentColor"/></svg>
+                <span>Ollama</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .8C5.8.8.8 5.8.8 12c0 4.9 3.2 9.1 7.6 10.6.6.1.8-.2.8-.5v-2c-3.1.7-3.8-1.3-3.8-1.3-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.5-.3-5.1-1.2-5.1-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3.1 1.1a10.6 10.6 0 0 1 5.6 0c2.2-1.4 3.1-1.1 3.1-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5.1 5.5.4.3.8 1 .8 2.1v3c0 .3.2.6.8.5 4.4-1.5 7.6-5.7 7.6-10.6C23.2 5.8 18.2.8 12 .8Z"/></svg>
+                <span>GitHub</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M13.2 2.2c.4-.5 1.3-.2 1.3.5v8h6.4c.8 0 1.2.9.7 1.5L10.8 21.8c-.4.5-1.3.2-1.3-.5v-8H3.1c-.8 0-1.2-.9-.7-1.5L13.2 2.2Z"/></svg>
+                <span>Supabase</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 3.5 22 20.5H2L12 3.5Z"/></svg>
+                <span>Vercel</span>
+              </span>
+              <span class="eco-item">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg>
+                <span>MCP</span>
+              </span>
             </div>
           </div>
         </div>

@@ -55,8 +55,6 @@
   });
 
   // 4. Interactive Agent Approval Card Demo
-  var applyBtn = document.getElementById('demoApply');
-  var rejectBtn = document.getElementById('demoReject');
   var stateBadge = document.getElementById('demoActionState');
   var btnWrap = document.getElementById('demoActionBtns');
 
@@ -104,5 +102,108 @@
     reveals.forEach(function (el) { io.observe(el); });
   } else {
     reveals.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  // 6. Subtle Animated Hero Background Canvas (60fps, ~1KB, zero video bloat)
+  var canvas = document.getElementById('heroCanvas');
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (canvas && canvas.getContext && !prefersReduced) {
+    var ctx = canvas.getContext('2d');
+    var width = 0;
+    var height = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var nodes = [];
+    var nodeCount = 42;
+    var mouse = { x: -9999, y: -9999 };
+
+    function resize() {
+      var rect = canvas.parentElement.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initNodes() {
+      nodes = [];
+      for (var i = 0; i < nodeCount; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: (Math.random() - 0.5) * 0.28,
+          r: 1.2 + Math.random() * 1.4,
+        });
+      }
+    }
+
+    function getRgb() {
+      return getComputedStyle(root).getPropertyValue('--canvas-rgb').trim() || '52, 211, 153';
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, width, height);
+      var rgb = getRgb();
+      var isLight = root.getAttribute('data-theme') === 'light';
+      var dotAlpha = isLight ? 0.34 : 0.42;
+      var lineMax = isLight ? 0.11 : 0.14;
+
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > width) n.vx *= -1;
+        if (n.y < 0 || n.y > height) n.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(' + rgb + ',' + dotAlpha + ')';
+        ctx.fill();
+
+        for (var j = i + 1; j < nodes.length; j++) {
+          var m = nodes[j];
+          var dx = n.x - m.x;
+          var dy = n.y - m.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 135) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, m.y);
+            ctx.strokeStyle = 'rgba(' + rgb + ',' + ((1 - dist / 135) * lineMax).toFixed(3) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+
+        var mdx = n.x - mouse.x;
+        var mdy = n.y - mouse.y;
+        var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (mdist < 160) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = 'rgba(' + rgb + ',' + ((1 - mdist / 160) * 0.24).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+
+      window.requestAnimationFrame(frame);
+    }
+
+    resize();
+    initNodes();
+    window.addEventListener('resize', resize);
+    canvas.parentElement.addEventListener('mousemove', function (e) {
+      var rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+    });
+    canvas.parentElement.addEventListener('mouseleave', function () {
+      mouse.x = -9999;
+      mouse.y = -9999;
+    });
+    window.requestAnimationFrame(frame);
   }
 })();
