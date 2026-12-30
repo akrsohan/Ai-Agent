@@ -5,23 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Haptic is a local-first AI desktop development environment for Windows. One workspace for multiple AI providers, coding agents, Git, GitHub, and MCP plugins."
+      content="Haptic is a local-first AI desktop development environment for Windows. One workspace for multiple AI providers, approval-based coding agents, Git, GitHub, live preview, and MCP plugins."
     />
-    <title>Haptic — Local-First AI Desktop Development Environment</title>
+    <title>Haptic — Local-First AI Desktop IDE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <!-- Navigation -->
-    <header class="navbar">
+    <!-- Top Hairline Navigation -->
+    <header class="nav" id="navbar">
       <div class="container nav-inner">
-        <a href="#top" class="brand">
-          <span class="brand-mark">H</span>
+        <a href="#top" class="brand" aria-label="Haptic home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+              <path d="M5 4v16M19 4v16M5 12h14"></path>
+            </svg>
+          </span>
           <span class="brand-name">Haptic</span>
         </a>
 
         <nav class="nav-links" aria-label="Primary">
-          <a href="#features">Features</a>
-          <a href="#workflow">Workflow</a>
+          <a href="#product">Product</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#plugins">Plugins</a>
+          <a href="#security">Security</a>
           <a href="#download">Download</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -30,15 +42,15 @@
           <button
             type="button"
             id="themeToggle"
-            class="btn btn-ghost btn-icon"
+            class="icon-btn"
             aria-label="Toggle color theme"
             title="Toggle Light / Dark theme"
           >
-            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="i-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
             </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="i-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
           </button>
@@ -46,286 +58,657 @@
             href="https://github.com/akrsohan/Ai-Agent"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn btn-secondary nav-github"
+            class="btn btn-ghost nav-gh"
           >
             GitHub
           </a>
-          <a href="#download" class="btn btn-primary">Download</a>
+          <a href="#download" class="btn btn-primary btn-sm">Download</a>
         </div>
       </div>
     </header>
 
     <main id="top">
-      <!-- Hero Section -->
+      <!-- HERO -->
       <section class="hero">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <div class="eyebrow">Desktop IDE · Windows 10/11 (x64) · v0.1.0</div>
-            <h1>One desktop workspace for multi-provider AI development.</h1>
-            <p class="hero-sub">
-              Haptic brings multiple AI providers, approval-based coding agents, an integrated
-              terminal, live website preview, Git, GitHub, and MCP plugins into a single
-              local-first desktop application. Your source code stays on your computer.
-            </p>
-            <div class="hero-cta">
-              <a
-                href="https://github.com/akrsohan/Ai-Agent/releases/latest"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-primary btn-lg"
-              >
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                Download for Windows
-              </a>
-              <a
-                href="https://github.com/akrsohan/Ai-Agent"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-secondary btn-lg"
-              >
-                View Source Code
-              </a>
-            </div>
-            <p class="hero-note">
-              Free to download · Bring Your Own API Key (BYOK) or local Ollama · macOS &amp; Linux planned
-            </p>
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="container hero-inner">
+          <a href="#download" class="announcement reveal">
+            <span class="dot-live"></span>
+            <span>Haptic v0.1.0 Beta is now available for Windows x64</span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
+
+          <h1 class="hero-title reveal">
+            The local-first desktop IDE<br />
+            built for multi-model engineering.
+          </h1>
+
+          <p class="hero-sub reveal">
+            Connect any major AI provider with your own credentials, delegate edits to
+            approval-gated agents, preview websites inline, and ship through Git and MCP—while
+            your source code never leaves your machine.
+          </p>
+
+          <div class="hero-cta reveal">
+            <a
+              href="https://github.com/akrsohan/Ai-Agent/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              Download for Windows
+            </a>
+            <a
+              href="https://github.com/akrsohan/Ai-Agent"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary btn-lg"
+            >
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.79.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/>
+              </svg>
+              View on GitHub
+            </a>
           </div>
 
-          <!-- Formal 3-Pane Application Mockup -->
-          <div class="app-preview" aria-label="Haptic desktop workspace preview">
-            <div class="app-titlebar">
-              <div class="app-title-left">
-                <span class="mini-mark">H</span>
-                <span>Haptic</span>
-                <span class="muted">/</span>
-                <span class="secondary">alif-store</span>
+          <div class="hero-meta reveal">
+            <span>Windows 10 / 11 (x64)</span>
+            <span class="sep">·</span>
+            <span>BYOK &amp; Local Ollama</span>
+            <span class="sep">·</span>
+            <span>Windows DPAPI Encrypted</span>
+            <span class="sep">·</span>
+            <span>Free Beta</span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE PRODUCT SHOWCASE -->
+        <div class="container showcase-wrap reveal" id="product">
+          <div class="showcase-tabs" role="tablist" aria-label="Workspace modes">
+            <button role="tab" aria-selected="true" class="sc-tab active" data-pane="agent">
+              Agent Workbench
+            </button>
+            <button role="tab" aria-selected="false" class="sc-tab" data-pane="preview">
+              Live Preview
+            </button>
+            <button role="tab" aria-selected="false" class="sc-tab" data-pane="git">
+              Source Control
+            </button>
+            <button role="tab" aria-selected="false" class="sc-tab" data-pane="pipeline">
+              Multi-Agent Pipeline
+            </button>
+          </div>
+
+          <div class="ide-frame">
+            <!-- Titlebar -->
+            <div class="ide-titlebar">
+              <div class="ide-tb-left">
+                <span class="ide-mark">H</span>
+                <span class="ide-app">Haptic</span>
+                <span class="ide-slash">/</span>
+                <span class="ide-proj">alif-commerce</span>
               </div>
-              <div class="app-title-center">Search commands… &nbsp;Ctrl+K</div>
-              <div class="app-title-right">
-                <span class="pill-preview">Preview</span>
-                <span class="win-dots">
-                  <i></i><i></i><i></i>
+              <div class="ide-tb-cmd">
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M21 21l-4.35-4.35"></path>
+                </svg>
+                <span>Search commands or files…</span>
+                <kbd>Ctrl+K</kbd>
+              </div>
+              <div class="ide-tb-right">
+                <span class="ide-badge-ok">● 2 providers</span>
+                <span class="ide-win-controls" aria-hidden="true">
+                  <span>—</span><span>□</span><span>×</span>
                 </span>
               </div>
             </div>
-            <div class="app-body">
-              <div class="app-rail">
-                <span class="rail-dot active"></span>
-                <span class="rail-dot"></span>
-                <span class="rail-dot"></span>
-                <span class="rail-dot"></span>
-                <span class="rail-dot"></span>
-              </div>
-              <div class="app-explorer">
-                <div class="pane-label">EXPLORER</div>
-                <div class="tree-item">▾ src</div>
-                <div class="tree-item indent active">index.html</div>
-                <div class="tree-item indent">styles.css</div>
-                <div class="tree-item indent">app.js</div>
-                <div class="tree-item">package.json</div>
-                <div class="tree-item">README.md</div>
-              </div>
-              <div class="app-editor">
-                <div class="editor-tabs">
-                  <span class="tab active">index.html</span>
-                  <span class="tab">Live Preview</span>
+
+            <!-- Interactive Workbench Panes -->
+            <div class="ide-body">
+              <!-- Activity Rail -->
+              <aside class="ide-rail" aria-hidden="true">
+                <span class="rail-ico active">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                </span>
+                <span class="rail-ico">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M18 8.5v2a3 3 0 0 1-3 3H6"/></svg>
+                </span>
+                <span class="rail-ico">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+                </span>
+                <span class="rail-ico">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                </span>
+                <span class="rail-ico">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+                </span>
+              </aside>
+
+              <!-- Explorer -->
+              <aside class="ide-explorer">
+                <div class="ide-pane-head">EXPLORER</div>
+                <div class="ide-tree">
+                  <div class="tr-row folder">▾ src</div>
+                  <div class="tr-row indent active">index.html</div>
+                  <div class="tr-row indent">styles.css</div>
+                  <div class="tr-row indent">checkout.ts</div>
+                  <div class="tr-row folder">▸ .haptic/worktrees</div>
+                  <div class="tr-row">package.json</div>
+                  <div class="tr-row">README.md</div>
                 </div>
-                <pre class="code-sample"><code><span class="c">&lt;!-- Local-first project file --&gt;</span>
-<span class="k">&lt;section</span> <span class="t">class</span>=<span class="s">"hero"</span><span class="k">&gt;</span>
-  <span class="k">&lt;h1&gt;</span>Alif Store<span class="k">&lt;/h1&gt;</span>
-  <span class="k">&lt;p&gt;</span>Modern storefront built locally.<span class="k">&lt;/p&gt;</span>
-  <span class="k">&lt;button&gt;</span>Shop Now<span class="k">&lt;/button&gt;</span>
-<span class="k">&lt;/section&gt;</span></code></pre>
-                <div class="app-terminal">
-                  <div class="pane-label">TERMINAL &nbsp;·&nbsp; EVENT LOG</div>
-                  <div class="term-line"><span class="accent-txt">&gt;</span> git status</div>
-                  <div class="term-out">On branch main — 1 file staged</div>
-                </div>
-              </div>
-              <div class="app-assistant">
-                <div class="pane-label">AGENT &nbsp;·&nbsp; FAILOVER ON</div>
-                <div class="msg user">Add a responsive product grid to index.html.</div>
-                <div class="msg bot">
-                  <div class="msg-head">gemini · gemini-2.5-flash</div>
-                  <div class="action-box">
-                    <span class="action-tag">WRITE FILE</span>
-                    <span class="action-path">src/index.html</span>
-                    <div class="action-btns">
-                      <span>Reject</span>
-                      <span class="apply">Apply</span>
+              </aside>
+
+              <!-- Center Pane (switches by tab) -->
+              <section class="ide-center">
+                <!-- Pane 1: Agent Workbench -->
+                <div class="sc-pane active" data-pane-content="agent">
+                  <div class="ide-tabs">
+                    <span class="ide-tab active">index.html</span>
+                    <span class="ide-tab">checkout.ts</span>
+                  </div>
+                  <pre class="ide-code"><code><span class="ln">1</span><span class="cm">&lt;!-- Alif Commerce — Local Workspace --&gt;</span>
+<span class="ln">2</span><span class="kw">&lt;main</span> <span class="at">class</span>=<span class="st">"storefront"</span><span class="kw">&gt;</span>
+<span class="ln">3</span>  <span class="kw">&lt;header</span> <span class="at">class</span>=<span class="st">"hero"</span><span class="kw">&gt;</span>
+<span class="ln">4</span>    <span class="kw">&lt;h1&gt;</span>Alif Essentials<span class="kw">&lt;/h1&gt;</span>
+<span class="ln">5</span>    <span class="kw">&lt;p&gt;</span>Built locally with Haptic Agent.<span class="kw">&lt;/p&gt;</span>
+<span class="ln">6</span>  <span class="kw">&lt;/header&gt;</span>
+<span class="ln">7</span>  <span class="kw">&lt;section</span> <span class="at">id</span>=<span class="st">"catalog"</span> <span class="at">class</span>=<span class="st">"grid"</span><span class="kw">&gt;</span>
+<span class="ln">8</span>    <span class="cm">&lt;!-- Dynamic items injected by app.js --&gt;</span>
+<span class="ln">9</span>  <span class="kw">&lt;/section&gt;</span>
+<span class="ln">10</span><span class="kw">&lt;/main&gt;</span></code></pre>
+                  <div class="ide-term">
+                    <div class="ide-term-head">
+                      <span class="active">TERMINAL</span>
+                      <span>EVENT LOG (14)</span>
                     </div>
+                    <div class="ide-term-body">
+                      <div><span class="t-accent">&gt;</span> git status --short</div>
+                      <div class="t-muted">M  src/index.html &nbsp;·&nbsp; ?? src/checkout.ts</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pane 2: Live Preview -->
+                <div class="sc-pane" data-pane-content="preview">
+                  <div class="pv-bar">
+                    <span class="pv-pill">Code</span>
+                    <span class="pv-url">file:///C:/Projects/alif-commerce/src/index.html</span>
+                    <span class="pv-vp">Desktop · 100%</span>
+                  </div>
+                  <div class="pv-canvas">
+                    <div class="pv-site">
+                      <div class="pv-site-nav">
+                        <strong>ALIF</strong>
+                        <span>Collection &nbsp; Lookbook &nbsp; Cart (2)</span>
+                      </div>
+                      <div class="pv-site-hero">
+                        <div class="pv-kicker">AUTUMN / WINTER</div>
+                        <h3>Minimal everyday carry.</h3>
+                        <p>Live rendered inside Haptic while your terminal stays active below.</p>
+                        <span class="pv-cta">Browse Catalog</span>
+                      </div>
+                      <div class="pv-site-cards">
+                        <div><b>Canvas Tote</b><span>$48</span></div>
+                        <div><b>Field Watch</b><span>$129</span></div>
+                        <div><b>Leather Sleeve</b><span>$64</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pane 3: Source Control -->
+                <div class="sc-pane" data-pane-content="git">
+                  <div class="ide-tabs">
+                    <span class="ide-tab active">Diff: src/index.html</span>
+                    <span class="ide-tab">Branch: main</span>
+                  </div>
+                  <pre class="ide-code diff"><code><span class="d-hdr">@@ -1,5 +1,8 @@</span>
+<span class="d-ctx"> &lt;header class="hero"&gt;</span>
+<span class="d-del">-  &lt;h1&gt;Store Demo&lt;/h1&gt;</span>
+<span class="d-add">+  &lt;h1&gt;Alif Essentials&lt;/h1&gt;</span>
+<span class="d-add">+  &lt;p&gt;Crafted essentials delivered locally.&lt;/p&gt;</span>
+<span class="d-ctx"> &lt;/header&gt;</span>
+<span class="d-add">+&lt;section id="catalog" class="grid"&gt;&lt;/section&gt;</span></code></pre>
+                  <div class="ide-term">
+                    <div class="ide-term-head">
+                      <span class="active">GITHUB ORIGIN</span>
+                      <span>akrsohan/alif-commerce</span>
+                    </div>
+                    <div class="ide-term-body">
+                      <div><span class="t-ok">✓</span> Encrypted token via Windows safeStorage · Ready to push</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Pane 4: Multi-Agent Pipeline -->
+                <div class="sc-pane" data-pane-content="pipeline">
+                  <div class="ide-tabs">
+                    <span class="ide-tab active">Sequential Pipeline</span>
+                    <span class="ide-tab">Git Worktrees</span>
+                  </div>
+                  <div class="pipe-view">
+                    <div class="pipe-step done">
+                      <span class="ps-idx">01</span>
+                      <div>
+                        <strong>Architect Agent</strong>
+                        <span>gpt-4o · Completed architecture spec &amp; folder plan</span>
+                      </div>
+                      <span class="ps-st ok">Done</span>
+                    </div>
+                    <div class="pipe-step done">
+                      <span class="ps-idx">02</span>
+                      <div>
+                        <strong>Developer Agent</strong>
+                        <span>gemini-2.5-flash · Fallback from gemini-3.5-flash</span>
+                      </div>
+                      <span class="ps-st ok">Done</span>
+                    </div>
+                    <div class="pipe-step active">
+                      <span class="ps-idx">03</span>
+                      <div>
+                        <strong>Reviewer Agent</strong>
+                        <span>claude-3.7-sonnet · Auditing security &amp; edge cases</span>
+                      </div>
+                      <span class="ps-st run">Running</span>
+                    </div>
+                    <div class="pipe-step">
+                      <span class="ps-idx">04</span>
+                      <div>
+                        <strong>Tester Agent</strong>
+                        <span>Isolated worktree: .haptic/worktrees/tester</span>
+                      </div>
+                      <span class="ps-st">Queued</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right Assistant Panel -->
+              <aside class="ide-agent">
+                <div class="ide-pane-head">
+                  <span>AGENT · DEVELOPER</span>
+                  <span class="ok-txt">Failover ON</span>
+                </div>
+                <div class="ag-msg user">
+                  Create a clean storefront layout for Alif Commerce and keep styles modular.
+                </div>
+                <div class="ag-msg bot">
+                  <div class="ag-meta">gemini-2.5-flash · fallback active</div>
+                  <p>Updated semantic markup and prepared the product grid container. Approve to apply locally:</p>
+                  <div class="ag-action">
+                    <div class="ag-action-top">
+                      <span class="tag-write">WRITE</span>
+                      <span>src/index.html</span>
+                    </div>
+                    <div class="ag-action-foot">
+                      <span class="ghost-mini">Reject</span>
+                      <span class="primary-mini">Apply</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="ag-composer">
+                  <span>Describe a task…</span>
+                  <span class="send-mini">Send</span>
+                </div>
+              </aside>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="ide-status">
+              <span><i class="s-ok"></i> Local-First · Windows DPAPI</span>
+              <span>gemini-2.5-flash &nbsp;|&nbsp; Failover: On &nbsp;|&nbsp; main</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Provider & Ecosystem Strip -->
+      <section class="ecosystem">
+        <div class="container">
+          <div class="eco-label">WORKS WITH YOUR FAVORITE PROVIDERS &amp; TOOLS</div>
+          <div class="eco-row">
+            <span>OpenAI</span>
+            <span>Google Gemini</span>
+            <span>Anthropic Claude</span>
+            <span>DeepSeek</span>
+            <span>xAI Grok</span>
+            <span>Mistral</span>
+            <span>OpenRouter</span>
+            <span>Ollama</span>
+            <span>GitHub</span>
+            <span>Supabase</span>
+            <span>Vercel</span>
+            <span>MCP</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE SPLIT SECTIONS -->
+      <section id="architecture" class="section">
+        <div class="container">
+          <div class="section-intro reveal">
+            <div class="kicker">Architecture</div>
+            <h2>Built on principles serious teams actually care about.</h2>
+            <p>
+              No forced cloud uploads, no proprietary lock-in, and no silent background commands.
+              Every boundary in Haptic is explicit and inspectable.
+            </p>
+          </div>
+
+          <!-- Split 1: Local-First -->
+          <div class="split reveal">
+            <div class="split-copy">
+              <div class="split-tag">01 · Local-First Storage</div>
+              <h3>Your source code never leaves your computer.</h3>
+              <p>
+                Open any folder on Windows and work directly against your real filesystem and Git
+                repository. Haptic only transmits minimal context to the external AI provider you
+                choose when you send a prompt.
+              </p>
+              <ul class="check-list">
+                <li>Project-scoped file access boundary</li>
+                <li>Zero automatic repository indexing to our cloud</li>
+                <li>Optional Supabase Cloud sync for metadata &amp; chat history only</li>
+              </ul>
+            </div>
+            <div class="split-visual">
+              <div class="arch-diagram">
+                <div class="arch-box local">
+                  <div class="arch-head">
+                    <span>Your Windows Machine</span>
+                    <span class="badge-ok">Private</span>
+                  </div>
+                  <div class="arch-pills">
+                    <span>Source Code</span>
+                    <span>Git Repos</span>
+                    <span>.env &amp; Assets</span>
+                    <span>SQLite / Memory</span>
+                    <span>OS Keyring</span>
+                  </div>
+                </div>
+                <div class="arch-arrow">
+                  <span>Metadata &amp; Chat only (Optional)</span>
+                  <div class="arrow-line"></div>
+                </div>
+                <div class="arch-box cloud">
+                  <div class="arch-head">
+                    <span>Supabase Cloud</span>
+                    <span class="badge-muted">RLS Protected</span>
+                  </div>
+                  <div class="arch-pills">
+                    <span>User Account</span>
+                    <span>Project Names</span>
+                    <span>Chat Transcripts</span>
                   </div>
                 </div>
               </div>
             </div>
-            <div class="app-status">
-              <span>● Local-First</span>
-              <span>gemini-2.5-flash &nbsp;|&nbsp; Failover: On</span>
+          </div>
+
+          <!-- Split 2: Auto-Failover -->
+          <div class="split reverse reveal">
+            <div class="split-copy">
+              <div class="split-tag">02 · Intelligent Routing</div>
+              <h3>Keep shipping when a model hits high demand.</h3>
+              <p>
+                When a provider returns a temporary 503 spike, rate limit, or timeout, Haptic
+                automatically tries alternative models on the same provider—then falls back across
+                your connected providers in priority order.
+              </p>
+              <ul class="check-list">
+                <li>Same-provider fallback (e.g. 3.5-flash → 2.5-flash)</li>
+                <li>Custom cross-provider fallback priority in Settings</li>
+                <li>Transparent Event Log showing every handoff</li>
+              </ul>
+            </div>
+            <div class="split-visual">
+              <div class="failover-card">
+                <div class="fo-row fail">
+                  <span class="fo-step">1</span>
+                  <div class="fo-info">
+                    <strong>gemini-3.5-flash</strong>
+                    <span>HTTP 503 · High demand spike</span>
+                  </div>
+                  <span class="fo-badge err">Fallback</span>
+                </div>
+                <div class="fo-connector"></div>
+                <div class="fo-row ok">
+                  <span class="fo-step">2</span>
+                  <div class="fo-info">
+                    <strong>gemini-2.5-flash</strong>
+                    <span>Response received · 1.4s</span>
+                  </div>
+                  <span class="fo-badge ok">Active</span>
+                </div>
+                <div class="fo-connector muted"></div>
+                <div class="fo-row queued">
+                  <span class="fo-step">3</span>
+                  <div class="fo-info">
+                    <strong>OpenRouter / Claude / Ollama</strong>
+                    <span>Standby cross-provider chain</span>
+                  </div>
+                  <span class="fo-badge">Ready</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split 3: Interactive Approval Demo -->
+          <div class="split reveal">
+            <div class="split-copy">
+              <div class="split-tag">03 · Approval-Gated Agent</div>
+              <h3>Every file edit and command asks before running.</h3>
+              <p>
+                No silent overwrites or destructive shell execution. Inspect every proposed
+                <code>WRITE FILE</code>, <code>DELETE FILE</code>, or <code>RUN COMMAND</code>
+                card inline and decide whether to apply it.
+              </p>
+              <p class="demo-hint">Try the interactive card on the right →</p>
+            </div>
+            <div class="split-visual">
+              <div class="demo-action" id="demoActionCard">
+                <div class="da-head">
+                  <span class="da-tag">WRITE FILE</span>
+                  <span class="da-path">src/components/Navbar.tsx</span>
+                  <span class="da-state" id="demoActionState">Pending</span>
+                </div>
+                <div class="da-summary">Add responsive navigation header with theme toggle.</div>
+                <pre class="da-code"><code><span class="kw">export function</span> Navbar() {
+  <span class="kw">return</span> (
+    &lt;header <span class="at">className</span>=<span class="st">"border-b h-14 px-6"</span>&gt;
+      &lt;Brand name=<span class="st">"Alif"</span> /&gt;
+    &lt;/header&gt;
+  );
+}</code></pre>
+                <div class="da-foot" id="demoActionBtns">
+                  <button type="button" class="btn btn-ghost btn-sm" id="demoReject">Reject</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="demoApply">Apply Change</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Key Specifications Strip -->
-      <section class="spec-strip">
-        <div class="container spec-grid">
-          <div class="spec-item">
-            <div class="spec-value">8+</div>
-            <div class="spec-label">AI Providers &amp; Local Ollama</div>
-          </div>
-          <div class="spec-item">
-            <div class="spec-value">100%</div>
-            <div class="spec-label">Local Source Code Storage</div>
-          </div>
-          <div class="spec-item">
-            <div class="spec-value">MCP</div>
-            <div class="spec-label">Universal Plugin Engine</div>
-          </div>
-          <div class="spec-item">
-            <div class="spec-value">Git</div>
-            <div class="spec-label">Built-in Diffs &amp; Worktrees</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Features Section -->
-      <section id="features" class="section">
+      <!-- PLUGINS & MCP -->
+      <section id="plugins" class="section section-alt">
         <div class="container">
-          <div class="section-head">
-            <h2>Engineered for real development workflows</h2>
+          <div class="section-intro reveal">
+            <div class="kicker">Universal Plugin Engine</div>
+            <h2>One MCP engine. Hundreds of integrations.</h2>
             <p>
-              Built with a calm, formal interface inspired by traditional desktop IDEs—without
-              unnecessary clutter or vendor lock-in.
+              Instead of hardcoding every service separately, Haptic uses a manifest-driven
+              registry and a native JSON-RPC 2.0 MCP stdio host. Add any community or custom tool
+              server in seconds.
             </p>
           </div>
 
-          <div class="feature-grid">
-            <article class="card">
-              <h3>Local-First Architecture</h3>
-              <p>
-                Projects remain on your computer. Only account metadata and chat history sync if
-                you optionally connect your own Supabase Cloud account.
-              </p>
-            </article>
+          <div class="plugin-toolbar reveal">
+            <div class="plugin-filters" role="tablist" aria-label="Plugin categories">
+              <button class="pf active" data-cat="All">All</button>
+              <button class="pf" data-cat="Databases">Databases</button>
+              <button class="pf" data-cat="Deployment">Deployment</button>
+              <button class="pf" data-cat="Productivity">Productivity</button>
+              <button class="pf" data-cat="DevOps">DevOps</button>
+              <button class="pf" data-cat="AI & Search">AI &amp; Search</button>
+            </div>
+            <span class="plugin-count">Extensible JSON catalog + Custom MCP</span>
+          </div>
 
-            <article class="card">
-              <h3>Multi-Provider &amp; Auto Failover</h3>
-              <p>
-                Connect OpenAI, Gemini, Anthropic Claude, DeepSeek, Grok, OpenRouter, Mistral, or
-                local Ollama. Automatic failover switches models on high demand or rate limits.
-              </p>
-            </article>
+          <div class="plugin-grid reveal" id="pluginGrid">
+            <div class="pg-card" data-cat="Databases">
+              <div class="pg-top"><strong>Supabase</strong><span class="pg-tag">MCP</span></div>
+              <p>Postgres schemas, SQL migrations, and Edge Functions.</p>
+            </div>
+            <div class="pg-card" data-cat="Databases">
+              <div class="pg-top"><strong>PostgreSQL</strong><span class="pg-tag">MCP</span></div>
+              <p>Schema inspection and safe queries on Postgres databases.</p>
+            </div>
+            <div class="pg-card" data-cat="Databases">
+              <div class="pg-top"><strong>Neon</strong><span class="pg-tag">API</span></div>
+              <p>Serverless Postgres branching and database management.</p>
+            </div>
+            <div class="pg-card" data-cat="Deployment">
+              <div class="pg-top"><strong>Vercel</strong><span class="pg-tag">API</span></div>
+              <p>Deployments, build logs, and environment configuration.</p>
+            </div>
+            <div class="pg-card" data-cat="Deployment">
+              <div class="pg-top"><strong>Cloudflare</strong><span class="pg-tag">API</span></div>
+              <p>Workers, R2 object storage, KV, and DNS tools.</p>
+            </div>
+            <div class="pg-card" data-cat="Deployment">
+              <div class="pg-top"><strong>Netlify</strong><span class="pg-tag">API</span></div>
+              <p>Static site deploys and serverless function logs.</p>
+            </div>
+            <div class="pg-card" data-cat="Productivity">
+              <div class="pg-top"><strong>Notion</strong><span class="pg-tag">API</span></div>
+              <p>Workspace docs, specifications, and project notes.</p>
+            </div>
+            <div class="pg-card" data-cat="Productivity">
+              <div class="pg-top"><strong>Linear</strong><span class="pg-tag">API</span></div>
+              <p>Read issues, create tickets, and track sprint progress.</p>
+            </div>
+            <div class="pg-card" data-cat="Productivity">
+              <div class="pg-top"><strong>Slack</strong><span class="pg-tag">MCP</span></div>
+              <p>Workspace messaging and channel update tools.</p>
+            </div>
+            <div class="pg-card" data-cat="DevOps">
+              <div class="pg-top"><strong>Docker</strong><span class="pg-tag">Local</span></div>
+              <p>Local container inspection and compose stacks.</p>
+            </div>
+            <div class="pg-card" data-cat="AI & Search">
+              <div class="pg-top"><strong>Context7 Docs</strong><span class="pg-tag">MCP</span></div>
+              <p>Live, version-accurate library documentation lookup.</p>
+            </div>
+            <div class="pg-card" data-cat="AI & Search">
+              <div class="pg-top"><strong>Brave Search</strong><span class="pg-tag">MCP</span></div>
+              <p>Live web search for technical docs and troubleshooting.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <article class="card">
-              <h3>Approval-Based Coding Agent</h3>
-              <p>
-                Switch between Chat and Agent mode. Review proposed file writes, deletions, and
-                terminal commands with explicit Apply / Reject controls.
-              </p>
-            </article>
+      <!-- SECURITY & TRANSPARENCY -->
+      <section id="security" class="section">
+        <div class="container">
+          <div class="section-intro reveal">
+            <div class="kicker">Security &amp; Compliance</div>
+            <h2>Designed to stay clean, transparent, and compliant.</h2>
+          </div>
 
-            <article class="card">
-              <h3>Built-in Live Website Preview</h3>
-              <p>
-                Preview local HTML files or running dev servers directly inside Haptic with desktop
-                and mobile viewport toggles—while keeping the terminal open.
-              </p>
-            </article>
-
-            <article class="card">
-              <h3>Source Control &amp; GitHub</h3>
-              <p>
-                Initialize repositories, manage branches, stage changes, inspect inline diffs,
-                commit, pull, push, and create GitHub repositories from one panel.
-              </p>
-            </article>
-
-            <article class="card">
-              <h3>Universal Plugin &amp; MCP Engine</h3>
-              <p>
-                One manifest-driven registry and MCP stdio host supports databases, deployment
-                platforms, docs, and custom tool servers without rebuilding the app.
-              </p>
-            </article>
-
-            <article class="card">
-              <h3>Multi-Agent Pipeline &amp; Memory</h3>
-              <p>
-                Assign Architect, Developer, Designer, Reviewer, Tester, and DevOps roles, run
-                sequential handoff pipelines, and store persistent project memory locally.
-              </p>
-            </article>
-
-            <article class="card">
-              <h3>OS-Encrypted Credentials</h3>
+          <div class="sec-grid reveal">
+            <div class="sec-col">
+              <div class="sec-num">01</div>
+              <h3>OS-Native Credential Encryption</h3>
               <p>
                 API keys and integration tokens are encrypted at rest with Windows DPAPI /
-                <code>safeStorage</code> and are never stored in plaintext config files.
+                <code>safeStorage</code>. Secret keys are never written to Git configs, plain JSON,
+                or application logs.
               </p>
-            </article>
-
-            <article class="card">
-              <h3>Resizable Workspace &amp; Themes</h3>
+            </div>
+            <div class="sec-col">
+              <div class="sec-num">02</div>
+              <h3>Strict Policy Compliance</h3>
               <p>
-                Drag to resize the Explorer, Assistant, and Terminal panes. Includes refined Dark
-                and Light themes plus a keyboard-driven Command Palette (<code>Ctrl+K</code>).
+                No scraping, no hijacked CLI sessions, and no unauthorized consumer subscription
+                OAuth. Haptic only supports official developer API keys (BYOK) and local models.
               </p>
-            </article>
+            </div>
+            <div class="sec-col">
+              <div class="sec-num">03</div>
+              <h3>Clear Cloud Separation</h3>
+              <p>
+                Supabase secret keys (<code>sb_secret_</code>) are actively blocked inside the
+                desktop client. Row Level Security ensures each user accesses only their own
+                metadata.
+              </p>
+            </div>
+          </div>
+
+          <!-- Minimal Comparison Table -->
+          <div class="table-wrap reveal">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th class="col-haptic">Haptic</th>
+                  <th>Typical Single-Vendor IDE</th>
+                  <th>Browser-Only Chatbot</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Local project files stay on disk</td>
+                  <td class="col-haptic"><span class="yes">Yes</span></td>
+                  <td><span class="yes">Yes</span></td>
+                  <td><span class="no">Upload required</span></td>
+                </tr>
+                <tr>
+                  <td>Multi-provider BYOK (8+ providers)</td>
+                  <td class="col-haptic"><span class="yes">Yes</span></td>
+                  <td><span class="no">Often restricted</span></td>
+                  <td><span class="no">Single vendor</span></td>
+                </tr>
+                <tr>
+                  <td>Automatic same- &amp; cross-provider failover</td>
+                  <td class="col-haptic"><span class="yes">Yes</span></td>
+                  <td><span class="no">Rare</span></td>
+                  <td><span class="no">No</span></td>
+                </tr>
+                <tr>
+                  <td>In-app Live Website Preview + Terminal</td>
+                  <td class="col-haptic"><span class="yes">Yes</span></td>
+                  <td><span class="yes">Varies</span></td>
+                  <td><span class="no">No terminal</span></td>
+                </tr>
+                <tr>
+                  <td>Universal MCP stdio plugin engine</td>
+                  <td class="col-haptic"><span class="yes">Yes</span></td>
+                  <td><span class="yes">Varies</span></td>
+                  <td><span class="no">No</span></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </section>
 
-      <!-- Workflow Section -->
-      <section id="workflow" class="section section-alt">
+      <!-- DOWNLOAD CTA -->
+      <section id="download" class="section section-alt">
         <div class="container">
-          <div class="section-head">
-            <h2>Get started in three steps</h2>
-            <p>Install once, connect your own authorized AI credentials, and start building.</p>
-          </div>
-
-          <div class="steps-grid">
-            <div class="step-card">
-              <div class="step-num">01</div>
-              <h3>Install Haptic on Windows</h3>
+          <div class="dl-box reveal">
+            <div class="dl-left">
+              <div class="kicker">Release v0.1.0 · Beta</div>
+              <h2>Start building with Haptic today.</h2>
               <p>
-                Download the installer from GitHub Releases and run
-                <code>Haptic-Setup-0.1.0.exe</code>.
-              </p>
-            </div>
-            <div class="step-card">
-              <div class="step-num">02</div>
-              <h3>Connect AI Providers</h3>
-              <p>
-                Use the guided Connect window to open the official API key portal, paste your key,
-                or auto-detect local Ollama models.
-              </p>
-            </div>
-            <div class="step-card">
-              <div class="step-num">03</div>
-              <h3>Open a Folder &amp; Build</h3>
-              <p>
-                Open any local project directory, collaborate with agents, preview changes live,
-                and push directly to GitHub.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Download Section -->
-      <section id="download" class="section">
-        <div class="container">
-          <div class="download-panel">
-            <div class="download-copy">
-              <div class="eyebrow">Latest Release · v0.1.0 (Beta)</div>
-              <h2>Download Haptic for Windows</h2>
-              <p>
-                Standard NSIS installer for 64-bit Windows 10 and Windows 11. Includes desktop and
-                Start Menu shortcuts.
+                Download the 64-bit Windows installer from GitHub Releases or clone the repository
+                to build from source.
               </p>
               <div class="hero-cta">
                 <a
@@ -337,89 +720,69 @@
                   Download Haptic-Setup-0.1.0.exe
                 </a>
                 <a
-                  href="https://github.com/akrsohan/Ai-Agent/releases"
+                  href="https://github.com/akrsohan/Ai-Agent"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn-secondary btn-lg"
                 >
-                  All Releases
+                  Build from Source
                 </a>
               </div>
-              <p class="smartscreen-note">
-                Note: This early beta installer is not yet code-signed. If Windows SmartScreen
-                shows a warning on first launch, click <strong>More info → Run anyway</strong>.
+              <p class="dl-note">
+                Early beta builds are not yet code-signed. If Windows SmartScreen appears on first
+                install, select <strong>More info → Run anyway</strong>.
               </p>
             </div>
-
-            <div class="req-box">
-              <div class="req-title">System Requirements</div>
-              <dl class="req-list">
-                <div>
-                  <dt>Operating System</dt>
-                  <dd>Windows 10 / 11 (64-bit)</dd>
-                </div>
-                <div>
-                  <dt>Memory (RAM)</dt>
-                  <dd>4 GB minimum (8 GB recommended)</dd>
-                </div>
-                <div>
-                  <dt>Disk Space</dt>
-                  <dd>~300 MB free space</dd>
-                </div>
-                <div>
-                  <dt>Optional Tools</dt>
-                  <dd>Git CLI, Node.js (for MCP), Ollama</dd>
-                </div>
-                <div>
-                  <dt>Other Platforms</dt>
-                  <dd>macOS &amp; Linux planned</dd>
-                </div>
-              </dl>
+            <div class="dl-right">
+              <div class="req-heading">System Requirements</div>
+              <div class="req-row"><span>Platform</span><strong>Windows 10 / 11 (x64)</strong></div>
+              <div class="req-row"><span>Memory</span><strong>4 GB min · 8 GB rec.</strong></div>
+              <div class="req-row"><span>Storage</span><strong>~300 MB free</strong></div>
+              <div class="req-row"><span>Optional</span><strong>Git, Node.js, Ollama</strong></div>
+              <div class="req-row"><span>macOS / Linux</span><strong>Planned</strong></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- FAQ Section -->
-      <section id="faq" class="section section-alt">
-        <div class="container faq-wrap">
-          <div class="section-head">
-            <h2>Frequently asked questions</h2>
+      <!-- FAQ -->
+      <section id="faq" class="section">
+        <div class="container faq-container reveal">
+          <div class="section-intro">
+            <div class="kicker">FAQ</div>
+            <h2>Common questions</h2>
           </div>
 
           <div class="faq-list">
             <details class="faq-item">
-              <summary>Does Haptic upload my source code to a cloud server?</summary>
+              <summary>Does Haptic upload my source code anywhere?</summary>
               <p>
-                No. Haptic is local-first. Your project files, folders, and Git repositories remain
-                on your computer. Context is sent directly to the external AI provider you select
-                only when you submit a request.
+                No. All project files, builds, and Git repositories remain strictly on your local
+                drive. When you send a message to an AI model, only the context needed for that
+                request goes directly from your computer to your chosen provider API.
               </p>
             </details>
-
             <details class="faq-item">
-              <summary>Is Haptic free to use?</summary>
+              <summary>How is Haptic priced?</summary>
               <p>
-                The Haptic desktop application is free during beta. If you connect paid cloud AI
-                APIs (OpenAI, Gemini, Anthropic, etc.), you pay those providers directly through
-                your own API key. You can also run free local models with Ollama.
+                The Haptic desktop app is free during beta. You bring your own API keys and pay AI
+                providers directly based on your usage—or run local models at zero API cost using
+                Ollama.
               </p>
             </details>
-
             <details class="faq-item">
-              <summary>Can I log in with my consumer ChatGPT Plus or Claude Pro subscription?</summary>
+              <summary>Can I use my personal ChatGPT Plus or Claude Pro subscription?</summary>
               <p>
-                No. Major AI providers restrict consumer subscription OAuth tokens from being used
-                in third-party desktop apps. Haptic supports only compliant methods: official API
-                keys (BYOK) and local runtimes like Ollama.
+                No. Major AI providers prohibit routing consumer subscription OAuth tokens through
+                third-party desktop clients. Haptic uses only official developer API keys and local
+                runtimes to keep your accounts safe.
               </p>
             </details>
-
             <details class="faq-item">
-              <summary>Can I run Haptic from source code?</summary>
+              <summary>How do I run Haptic from source code?</summary>
               <p>
-                Yes. Clone the GitHub repository, run <code>npm install</code>, and launch the app
-                with <code>npm start</code>. To generate the Windows installer yourself, run
+                Clone <code>github.com/akrsohan/Ai-Agent</code>, run <code>npm install</code>, and
+                start with <code>npm start</code>. To package a Windows installer locally, run
                 <code>npm run build:win</code>.
               </p>
             </details>
@@ -428,20 +791,48 @@
       </section>
     </main>
 
-    <!-- Footer -->
+    <!-- Multi-Column Footer -->
     <footer class="footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="brand-mark">H</span>
-          <span>Haptic</span>
-          <span class="footer-muted">· Build Beyond Limits.</span>
+      <div class="container footer-grid">
+        <div class="ft-brand-col">
+          <a href="#top" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                <path d="M5 4v16M19 4v16M5 12h14"></path>
+              </svg>
+            </span>
+            <span class="brand-name">Haptic</span>
+          </a>
+          <p class="ft-tagline">Build Beyond Limits. Local-first AI desktop development environment.</p>
         </div>
-        <div class="footer-links">
-          <a href="#features">Features</a>
+
+        <div class="ft-col">
+          <h4>Product</h4>
+          <a href="#product">Workspace</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#plugins">Plugins &amp; MCP</a>
           <a href="#download">Download</a>
-          <a href="https://github.com/akrsohan/Ai-Agent" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/akrsohan/Ai-Agent/issues" target="_blank" rel="noopener noreferrer">Issues</a>
         </div>
+
+        <div class="ft-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/akrsohan/Ai-Agent" target="_blank" rel="noopener noreferrer">Source Code</a>
+          <a href="https://github.com/akrsohan/Ai-Agent/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+          <a href="https://github.com/akrsohan/Ai-Agent/issues" target="_blank" rel="noopener noreferrer">Issue Tracker</a>
+          <a href="#faq">FAQ</a>
+        </div>
+
+        <div class="ft-col">
+          <h4>Trust</h4>
+          <a href="#security">Security Model</a>
+          <a href="#security">Local-First Privacy</a>
+          <a href="#security">BYOK Policy</a>
+        </div>
+      </div>
+
+      <div class="container footer-bottom">
+        <span>© 2026 Haptic. Early Beta (v0.1.0).</span>
+        <span>Windows x64 · Electron · React · TypeScript</span>
       </div>
     </footer>
 
