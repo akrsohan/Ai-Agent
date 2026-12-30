@@ -1438,26 +1438,69 @@ function registerIpcHandlers(): void {
 
       let result = await callProviderChat(providerId, model, apiMessages);
 
-      // Automatic failover if enabled
+      // Automatic failover if enabled:
+      // 1) Try alternative text models on the SAME provider (handles temporary high-demand / 503 spikes)
+      // 2) Then try other connected providers in fallbackOrder
       if (!result.ok && state.autoFailover) {
-        const candidates = state.fallbackOrder.filter(
-          (id) => id !== providerId && state.providers[id]?.connected
-        );
-        for (const fallbackId of candidates) {
-          const fbModel = state.providers[fallbackId].selectedModel;
+        const isImageModel = (name: string) => /-image|nano-banana|imagen/i.test(name);
+        const sameProviderCandidates = !isImageModel(model)
+          ? (state.providers[providerId]?.availableModels || [])
+              .filter((m) => m !== model && !isImageModel(m))
+              .sort((a, b) => {
+                const score = (n: string) =>
+                  /2\.5-flash$/i.test(n)
+                    ? 0
+                    : /flash-latest/i.test(n)
+                    ? 1
+                    : /2\.5-pro$/i.test(n)
+                    ? 2
+                    : /pro-latest/i.test(n)
+                    ? 3
+                    : /flash/i.test(n)
+                    ? 4
+                    : 5;
+                return score(a) - score(b);
+              })
+              .slice(0, 3)
+          : [];
+
+        for (const altModel of sameProviderCandidates) {
           logActivity(
             'warning',
             'ai',
-            `Failover: ${providerId} failed — switching to ${fallbackId} (${fbModel})`,
+            `Failover: ${providerId} (${model}) busy — trying ${altModel}`,
             result.error
           );
-          const fbRes = await callProviderChat(fallbackId, fbModel, apiMessages);
-          if (fbRes.ok) {
-            result = fbRes;
+          const altRes = await callProviderChat(providerId, altModel, apiMessages);
+          if (altRes.ok) {
+            result = altRes;
             failoverFrom = `${providerId} (${model})`;
-            usedProvider = fallbackId;
-            usedModel = fbModel;
+            usedProvider = providerId;
+            usedModel = altModel;
             break;
+          }
+        }
+
+        if (!result.ok) {
+          const candidates = state.fallbackOrder.filter(
+            (id) => id !== providerId && state.providers[id]?.connected
+          );
+          for (const fallbackId of candidates) {
+            const fbModel = state.providers[fallbackId].selectedModel;
+            logActivity(
+              'warning',
+              'ai',
+              `Failover: ${providerId} failed — switching to ${fallbackId} (${fbModel})`,
+              result.error
+            );
+            const fbRes = await callProviderChat(fallbackId, fbModel, apiMessages);
+            if (fbRes.ok) {
+              result = fbRes;
+              failoverFrom = `${providerId} (${model})`;
+              usedProvider = fallbackId;
+              usedModel = fbModel;
+              break;
+            }
           }
         }
       }

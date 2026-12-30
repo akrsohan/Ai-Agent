@@ -28,6 +28,7 @@ import {
   GitBranch,
   Sun,
   Moon,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -50,6 +51,12 @@ import { IntegrationsView } from './components/IntegrationsView';
 import { AddCustomPluginModal, PluginConnectModal } from './components/PluginModal';
 import { AgentsView } from './components/AgentsView';
 import { CloudSettingsCard } from './components/CloudSettingsCard';
+import { PreviewView, type PreviewTarget } from './components/PreviewView';
+
+function toFileUrl(filePath: string): string {
+  const normalized = filePath.replace(/\\/g, '/');
+  return /^[A-Za-z]:/.test(normalized) ? `file:///${encodeURI(normalized)}` : `file://${encodeURI(normalized)}`;
+}
 
 type ViewId = 'workbench' | 'git' | 'providers' | 'agents' | 'integrations' | 'settings';
 type BottomTab = 'terminal' | 'activity';
@@ -99,6 +106,8 @@ export default function App() {
   const [openTabs, setOpenTabs] = useState<OpenTab[]>([]);
   const [activeTabPath, setActiveTabPath] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
 
   // Resizable Pane Dimensions (persisted)
   const [explorerWidth, setExplorerWidth] = useState<number>(() => {
@@ -320,12 +329,44 @@ export default function App() {
     }
   };
 
+  const handleOpenPreview = () => {
+    const htmlTab =
+      openTabs.find((t) => t.path === activeTabPath && /\.html?$/i.test(t.name)) ||
+      openTabs.find((t) => /\.html?$/i.test(t.name));
+    if (htmlTab) {
+      setPreviewTarget({
+        mode: 'file',
+        title: htmlTab.name,
+        src: toFileUrl(htmlTab.path),
+      });
+    } else if (!previewTarget) {
+      const htmlEntry = files.find((f) => !f.isDirectory && /^index\.html?$/i.test(f.name))
+        || files.find((f) => !f.isDirectory && /\.html?$/i.test(f.name));
+      if (htmlEntry) {
+        setPreviewTarget({
+          mode: 'file',
+          title: htmlEntry.name,
+          src: toFileUrl(htmlEntry.path),
+        });
+      } else {
+        setPreviewTarget({
+          mode: 'url',
+          title: 'Local Server',
+          src: 'http://localhost:5173',
+        });
+      }
+    }
+    setView('workbench');
+    setShowPreview(true);
+  };
+
   const handleOpenFile = async (entry: FileEntry) => {
     if (entry.isDirectory) {
       await handleBrowseDir(entry.path);
       return;
     }
     setFileError(null);
+    setShowPreview(false);
     const existing = openTabs.find((t) => t.path === entry.path);
     if (existing) {
       setActiveTabPath(existing.path);
@@ -570,6 +611,16 @@ export default function App() {
         action: () => setView('settings'),
       },
       {
+        id: 'toggle-preview',
+        label: showPreview ? 'Close Live Preview' : 'Open Live Website Preview',
+        group: 'Layout',
+        icon: <Globe size={14} />,
+        action: () => {
+          if (showPreview) setShowPreview(false);
+          else handleOpenPreview();
+        },
+      },
+      {
         id: 'toggle-explorer',
         label: 'Toggle Explorer',
         group: 'Layout',
@@ -654,6 +705,22 @@ export default function App() {
 
         {/* Right Utility Controls */}
         <div className="titlebar-no-drag flex items-center gap-0.5">
+          <button
+            onClick={() => {
+              if (showPreview && view === 'workbench') setShowPreview(false);
+              else handleOpenPreview();
+            }}
+            title="Live Website Preview"
+            className={`btn-ghost !h-[26px] !px-2 !text-[11px] mr-0.5 ${
+              showPreview && view === 'workbench'
+                ? '!bg-accent-soft !text-accent-ink'
+                : ''
+            }`}
+          >
+            <Globe size={12} />
+            <span className="hidden sm:inline">Preview</span>
+          </button>
+
           <button
             onClick={toggleTheme}
             title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} theme`}
@@ -871,12 +938,38 @@ export default function App() {
             {/* Center Area */}
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
               <div className="min-h-0 flex-1 overflow-hidden">
-                {openTabs.length > 0 ? (
+                {showPreview && previewTarget ? (
+                  <PreviewView
+                    target={previewTarget}
+                    onChangeUrl={(url) =>
+                      setPreviewTarget({
+                        mode: /^file:\/\//i.test(url) ? 'file' : 'url',
+                        title: /^file:\/\//i.test(url)
+                          ? decodeURIComponent(url.split('/').pop() || 'Preview')
+                          : url,
+                        src: url,
+                      })
+                    }
+                    onBackToCode={() => setShowPreview(false)}
+                    onClose={() => {
+                      setShowPreview(false);
+                      setPreviewTarget(null);
+                    }}
+                  />
+                ) : openTabs.length > 0 ? (
                   <CodeView
                     tabs={openTabs}
                     activePath={activeTabPath}
                     onSelectTab={setActiveTabPath}
                     onCloseTab={handleCloseTab}
+                    onPreviewFile={(tab) => {
+                      setPreviewTarget({
+                        mode: 'file',
+                        title: tab.name,
+                        src: toFileUrl(tab.path),
+                      });
+                      setShowPreview(true);
+                    }}
                     onAskAiAboutFile={(tab) => {
                       setAttachedFile(tab);
                       setShowAgentPane(true);

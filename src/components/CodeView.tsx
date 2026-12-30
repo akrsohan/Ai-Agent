@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Copy, Check, FileCode2, X } from 'lucide-react';
+import { Copy, Check, FileCode2, X, Play } from 'lucide-react';
 
 export interface OpenTab {
   name: string;
@@ -14,6 +14,7 @@ interface Props {
   onSelectTab: (path: string) => void;
   onCloseTab: (path: string) => void;
   onAskAiAboutFile?: (tab: OpenTab) => void;
+  onPreviewFile?: (tab: OpenTab) => void;
 }
 
 function getLang(filename: string): string {
@@ -87,6 +88,7 @@ export const CodeView: React.FC<Props> = ({
   onSelectTab,
   onCloseTab,
   onAskAiAboutFile,
+  onPreviewFile,
 }) => {
   const [copied, setCopied] = useState(false);
   const active = tabs.find((t) => t.path === activePath) || null;
@@ -144,6 +146,15 @@ export const CodeView: React.FC<Props> = ({
             {lines.length} lines
           </span>
           <span className="text-ink-faint">{getLang(active.name)}</span>
+          {onPreviewFile && /\.html?$/i.test(active.name) && (
+            <button
+              onClick={() => onPreviewFile(active)}
+              className="btn-primary !h-[22px] !px-2 !text-[11px]"
+            >
+              <Play size={10} />
+              Preview
+            </button>
+          )}
           {onAskAiAboutFile && (
             <button
               onClick={() => onAskAiAboutFile(active)}
