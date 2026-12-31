@@ -1,0 +1,6 @@
+{
+  "buildCommand": "",
+  "installCommand": "echo 'Static site — skipping npm install'",
+  "outputDirectory": "website",
+  "cleanUrls": true
+}
