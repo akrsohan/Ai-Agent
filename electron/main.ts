@@ -2460,6 +2460,7 @@ function registerIpcHandlers(): void {
 }
 
 function createWindow(): void {
+  const iconPath = path.join(__dirname, '..', 'build', 'icon.ico');
   mainWindow = new BrowserWindow({
     width: 1380,
     height: 860,
@@ -2467,6 +2468,7 @@ function createWindow(): void {
     minHeight: 620,
     backgroundColor: '#121417',
     title: 'Haptic',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
     titleBarOverlay: {
