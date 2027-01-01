@@ -2319,13 +2319,14 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
+  // Account session maintenance only. Haptic never uploads local projects, chats,
+  // source files, provider credentials, or settings to the account backend.
   ipcMain.handle('haptic:cloud-sync', async () => {
     const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken, state.cloud?.plainRefreshToken);
     if (!refreshToken || !state.cloud?.userId) {
       return { ok: false, error: 'Sign in to your Haptic account first.', snapshot: getSnapshot() };
     }
     try {
-      // Refresh on every explicit sync; Supabase refresh tokens rotate and are single-use.
       const refreshed = await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/token?grant_type=refresh_token`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: cloudKey },
@@ -2334,51 +2335,17 @@ function registerIpcHandlers(): void {
       if (!refreshed.ok || !refreshed.json?.access_token || !refreshed.json?.refresh_token) {
         throw new Error(refreshed.json?.msg || refreshed.json?.error_description || 'Your session expired. Please sign in again.');
       }
-      const accessToken = refreshed.json.access_token;
-      saveCloudTokenPair(accessToken, refreshed.json.refresh_token, refreshed.json.user);
-
-      const headers = {
-        'Content-Type': 'application/json',
-        apikey: cloudKey,
-        Authorization: `Bearer ${accessToken}`,
-        Prefer: 'resolution=merge-duplicates',
-      };
-      // Only project names/metadata are synced. Local paths and source files stay on this device.
-      const projRows = state.projects.map((p) => ({
-        id: p.id, user_id: state.cloud.userId, name: p.name, last_opened_at: p.lastOpenedAt,
-      }));
-      if (projRows.length) {
-        const pRes = await fetchJsonWithTimeout(`${cloudUrl}/rest/v1/haptic_projects`, {
-          method: 'POST', headers, body: JSON.stringify(projRows),
-        }, 15000);
-        if (!pRes.ok) throw new Error(pRes.json?.message || `Project sync failed (HTTP ${pRes.status}).`);
-      }
-
-      const chatRows: any[] = [];
-      for (const [projKey, msgs] of Object.entries(state.chatsByProject || {})) {
-        for (const m of msgs) chatRows.push({
-          id: m.id, user_id: state.cloud.userId, project_key: projKey, role: m.role,
-          content: m.content.slice(0, 12000), provider_id: m.providerId || null,
-          model: m.model || null, failover_from: m.failoverFrom || null, created_at: m.timestamp,
-        });
-      }
-      if (chatRows.length) {
-        const cRes = await fetchJsonWithTimeout(`${cloudUrl}/rest/v1/haptic_chats`, {
-          method: 'POST', headers, body: JSON.stringify(chatRows.slice(-200)),
-        }, 20000);
-        if (!cRes.ok) throw new Error(cRes.json?.message || `Chat sync failed (HTTP ${cRes.status}).`);
-      }
-
+      saveCloudTokenPair(refreshed.json.access_token, refreshed.json.refresh_token, refreshed.json.user);
       state.cloud.lastSyncedAt = new Date().toISOString();
       state.cloud.error = undefined;
       saveState();
-      logActivity('success', 'security', 'Synced Haptic account data', `${projRows.length} project(s), ${Math.min(chatRows.length, 200)} message(s); source code remains local.`);
+      logActivity('success', 'security', 'Haptic account session refreshed', 'Local projects, chats, provider keys and settings were not uploaded.');
       return { ok: true, snapshot: getSnapshot() };
     } catch (err: any) {
-      const msg = err?.message || 'Cloud sync failed.';
+      const msg = err?.message || 'Could not refresh Haptic account session.';
       state.cloud.error = msg;
       saveState();
-      logActivity('error', 'security', 'Haptic account sync failed', msg);
+      logActivity('error', 'security', 'Haptic account session refresh failed', msg);
       return { ok: false, error: msg, snapshot: getSnapshot() };
     }
   });
