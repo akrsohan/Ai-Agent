@@ -196,6 +196,7 @@ declare global {
         password: string;
       }) => Promise<{ ok: boolean; error?: string; message?: string; snapshot: AppDataSnapshot }>;
       cloudSignout: () => Promise<AppDataSnapshot>;
+      cloudPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
       cloudSync: () => Promise<{ ok: boolean; error?: string; snapshot: AppDataSnapshot }>;
       onActivity: (cb: (event: ActivityEvent) => void) => () => void;
     };
