@@ -2303,27 +2303,6 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:cloud-password-reset', async (_e, emailInput: string) => {
-    const email = String(emailInput || '').trim().toLowerCase();
-    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
-      return { ok: false, error: 'Enter a valid email address.' };
-    }
-    try {
-      const res = await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/recover`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: cloudKey },
-        body: JSON.stringify({ email }),
-      }, 20000);
-      if (!res.ok) {
-        const msg = res.json?.msg || res.json?.error_description || res.json?.message || ('Password reset failed (HTTP ' + res.status + ').');
-        return { ok: false, error: msg };
-      }
-      return { ok: true, message: 'If an account exists for this email, a password reset link has been sent.' };
-    } catch (err: any) {
-      return { ok: false, error: err?.message || 'Network error while requesting a password reset.' };
-    }
-  });
-
   ipcMain.handle('haptic:cloud-signout', async () => {
     const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken, state.cloud?.plainAccessToken);
     if (accessToken) {
