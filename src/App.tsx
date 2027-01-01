@@ -1515,6 +1515,7 @@ export default function App() {
                 onSignOut={async () => {
                   setData(await window.haptic.cloudSignout());
                 }}
+                onPasswordReset={(email) => window.haptic.cloudPasswordReset(email)}
                 onSync={async () => {
                   const res = await window.haptic.cloudSync();
                   setData(res.snapshot);
