@@ -7,9 +7,10 @@ interface Props {
   onAuth: (mode: 'signin' | 'signup', email: string, password: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
   onSignOut: () => Promise<void>;
   onSync: () => Promise<{ ok: boolean; error?: string }>;
+  onPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
 }
 
-export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, onSync }) => {
+export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, onSync, onPasswordReset }) => {
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,6 +31,26 @@ export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, o
       }
     } catch (err: any) {
       setNotice({ type: 'err', text: err?.message || 'Authentication failed.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    setNotice(null);
+    const targetEmail = email.trim();
+    if (!targetEmail || !/^\\S+@\\S+\\.\\S+$/.test(targetEmail)) {
+      setNotice({ type: 'err', text: 'Enter your account email address first.' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await onPasswordReset(targetEmail);
+      setNotice(res.ok
+        ? { type: 'ok', text: res.message || 'If an account exists, a reset link has been sent.' }
+        : { type: 'err', text: res.error || 'Could not request a password reset.' });
+    } catch (err: any) {
+      setNotice({ type: 'err', text: err?.message || 'Could not request a password reset.' });
     } finally {
       setBusy(false);
     }
@@ -100,6 +121,13 @@ export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, o
               <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" required className="field-input px-3 py-2 text-[12px]" />
               <input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (at least 8 characters)" required minLength={8} className="field-input px-3 py-2 text-[12px]" />
             </div>
+            {authMode === 'signin' && (
+              <div className="flex justify-end">
+                <button type="button" onClick={handlePasswordReset} disabled={busy} className="text-[11px] text-accent-ink hover:underline">
+                  Forgot password?
+                </button>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"><ShieldCheck size={12} className="text-status-ok" /> Local-first by design</span>
               <button type="submit" disabled={busy} className="btn-primary !h-[30px]">
