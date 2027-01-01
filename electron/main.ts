@@ -2238,22 +2238,23 @@ function registerIpcHandlers(): void {
   );
 
   // ── Phase 7: Safe Supabase Cloud Auth & Metadata Sync ──
-  const getCloudSecret = (enc?: string, plain?: string): string | null => {
+  const getCloudSecret = (enc?: string): string | null => {
     try {
       if (enc && safeStorage.isEncryptionAvailable()) return safeStorage.decryptString(Buffer.from(enc, 'base64'));
-      return plain || null;
+      return null;
     } catch { return null; }
   };
 
   const saveCloudTokenPair = (accessToken: string, refreshToken: string, user: any) => {
-    const acc = encryptSecret(accessToken);
-    const ref = encryptSecret(refreshToken);
+    if (!safeStorage.isEncryptionAvailable()) {
+      throw new Error('Secure OS credential storage is unavailable. Haptic cannot safely save your account session on this device.');
+    }
     state.cloud = {
       ...state.cloud,
-      encryptedAccessToken: acc.encryptedKey,
-      plainAccessToken: acc.plainFallbackKey,
-      encryptedRefreshToken: ref.encryptedKey,
-      plainRefreshToken: ref.plainFallbackKey,
+      encryptedAccessToken: safeStorage.encryptString(accessToken).toString('base64'),
+      plainAccessToken: undefined,
+      encryptedRefreshToken: safeStorage.encryptString(refreshToken).toString('base64'),
+      plainRefreshToken: undefined,
       userId: user?.id || state.cloud?.userId,
       userEmail: user?.email || state.cloud?.userEmail,
       error: undefined,
@@ -2270,7 +2271,9 @@ function registerIpcHandlers(): void {
       const email = String(payload.email || '').trim().toLowerCase();
       const password = String(payload.password || '');
       if (!email || !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: 'Enter a valid email address.', snapshot: getSnapshot() };
-      if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.', snapshot: getSnapshot() };
+      if (payload.mode === 'signup' && password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.', snapshot: getSnapshot() };
+      if (!password) return { ok: false, error: 'Enter your password.', snapshot: getSnapshot() };
+      if (!safeStorage.isEncryptionAvailable()) return { ok: false, error: 'Secure OS credential storage is unavailable. Haptic cannot safely store your account session on this device.', snapshot: getSnapshot() };
       try {
         const endpoint = payload.mode === 'signup'
           ? `${cloudUrl}/auth/v1/signup`
@@ -2304,7 +2307,7 @@ function registerIpcHandlers(): void {
   );
 
   ipcMain.handle('haptic:cloud-signout', async () => {
-    const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken, state.cloud?.plainAccessToken);
+    const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken);
     if (accessToken) {
       try {
         await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/logout`, {
@@ -2322,7 +2325,7 @@ function registerIpcHandlers(): void {
   // Account session maintenance only. Haptic never uploads local projects, chats,
   // source files, provider credentials, or settings to the account backend.
   ipcMain.handle('haptic:cloud-sync', async () => {
-    const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken, state.cloud?.plainRefreshToken);
+    const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken);
     if (!refreshToken || !state.cloud?.userId) {
       return { ok: false, error: 'Sign in to your Haptic account first.', snapshot: getSnapshot() };
     }
