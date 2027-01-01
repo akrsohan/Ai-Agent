@@ -41,7 +41,7 @@ export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, o
     try {
       const res = await onSync();
       setNotice(res.ok
-        ? { type: 'ok', text: 'Your Haptic metadata and chat history are synced.' }
+        ? { type: 'ok', text: 'Your Haptic account session is refreshed. Local data remains on this device.' }
         : { type: 'err', text: res.error || 'Sync failed.' });
     } finally {
       setSyncing(false);
@@ -77,13 +77,13 @@ export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, o
               <CheckCircle2 size={15} className="ml-auto text-status-ok" />
             </div>
             <div className="rounded-[6px] border border-hairline bg-rail px-3 py-2 text-[11px] leading-relaxed text-ink-muted">
-              Your source code, project files and local credentials stay on this computer. Only project metadata and chat history are included in cloud sync.
-              {cloud.lastSyncedAt && <div className="mt-1">Last synced: {new Date(cloud.lastSyncedAt).toLocaleString()}</div>}
+              Your projects, source code, chats, provider API keys and settings stay on this computer. Haptic account sign-in is only for your account identity; no local workspace data is uploaded.
+              {cloud.lastSyncedAt && <div className="mt-1">Last session refresh: {new Date(cloud.lastSyncedAt).toLocaleString()}</div>}
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" onClick={handleSync} disabled={syncing} className="btn-primary !h-[30px]">
                 {syncing ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
-                {syncing ? 'Syncing...' : 'Sync Now'}
+                {syncing ? 'Refreshing...' : 'Refresh Session'}
               </button>
               <button type="button" onClick={onSignOut} className="btn-secondary !h-[30px]"><LogOut size={12} /> Sign Out</button>
             </div>
