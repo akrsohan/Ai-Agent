@@ -39,7 +39,7 @@ export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, o
   const handlePasswordReset = async () => {
     setNotice(null);
     const targetEmail = email.trim();
-    if (!targetEmail || !/^\\S+@\\S+\\.\\S+$/.test(targetEmail)) {
+    if (!targetEmail || !/^\S+@\S+\.\S+$/.test(targetEmail)) {
       setNotice({ type: 'err', text: 'Enter your account email address first.' });
       return;
     }
