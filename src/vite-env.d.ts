@@ -190,10 +190,6 @@ declare global {
         failoverFrom?: string;
         error?: string;
       }>;
-      cloudConfigure: (payload: {
-        supabaseUrl: string;
-        publishableKey: string;
-      }) => Promise<{ ok: boolean; error?: string; snapshot: AppDataSnapshot }>;
       cloudAuth: (payload: {
         mode: 'signin' | 'signup';
         email: string;

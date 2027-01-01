@@ -87,8 +87,6 @@ const hapticApi = {
     projectKey: string;
     fallbackProviderId?: string;
   }) => ipcRenderer.invoke('haptic:orchestrator-run-step', payload),
-  cloudConfigure: (payload: { supabaseUrl: string; publishableKey: string }) =>
-    ipcRenderer.invoke('haptic:cloud-configure', payload),
   cloudAuth: (payload: { mode: 'signin' | 'signup'; email: string; password: string }) =>
     ipcRenderer.invoke('haptic:cloud-auth', payload),
   cloudSignout: () => ipcRenderer.invoke('haptic:cloud-signout'),

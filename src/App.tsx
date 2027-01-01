@@ -165,17 +165,32 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    window.haptic.getState().then((snap) => {
+    let active = true;
+    window.haptic.getState().then(async (snap) => {
+      if (!active) return;
       setData(snap);
       const firstConnected = snap.providers.find((p) => p.connected);
       if (firstConnected) setSelectedProviderId(firstConnected.id);
+      // Refresh a saved Haptic account session on startup. This only rotates
+      // auth tokens; it never syncs local projects, chats, provider keys or settings.
+      if (snap.cloud.signedIn) {
+        try {
+          const refreshed = await window.haptic.cloudSync();
+          if (active) setData(refreshed.snapshot);
+        } catch {
+          // Keep the locally loaded workspace available if the network is offline.
+        }
+      }
     });
     const unsub = window.haptic.onActivity((evt) => {
       setData((prev) =>
         prev ? { ...prev, activities: [evt, ...prev.activities].slice(0, 200) } : prev
       );
     });
-    return unsub;
+    return () => {
+      active = false;
+      unsub();
+    };
   }, []);
 
   useEffect(() => {
@@ -1507,11 +1522,6 @@ export default function App() {
               {/* Cloud Account & Sync */}
               <CloudSettingsCard
                 cloud={data.cloud}
-                onConfigure={async (supabaseUrl, publishableKey) => {
-                  const res = await window.haptic.cloudConfigure({ supabaseUrl, publishableKey });
-                  setData(res.snapshot);
-                  return { ok: res.ok, error: res.error };
-                }}
                 onAuth={async (mode, email, password) => {
                   const res = await window.haptic.cloudAuth({ mode, email, password });
                   setData(res.snapshot);

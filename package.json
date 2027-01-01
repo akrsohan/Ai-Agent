@@ -1,6 +1,6 @@
 {
   "name": "haptic",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Haptic — Build Beyond Limits. Unified, local-first AI desktop development environment.",
   "author": "Haptic",
@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && tsc -p tsconfig.electron.json",
-    "build:win": "npm run build && electron-builder --win nsis",
+    "build:win": "npm run build && electron-builder --win nsis --publish never",
     "start": "npm run build && electron .",
     "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && tsc -p tsconfig.electron.json && electron .\"",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit"
@@ -56,7 +56,7 @@
           ]
         }
       ],
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "artifactName": "${productName}-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
