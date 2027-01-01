@@ -1507,11 +1507,6 @@ export default function App() {
               {/* Cloud Account & Sync */}
               <CloudSettingsCard
                 cloud={data.cloud}
-                onConfigure={async (supabaseUrl, publishableKey) => {
-                  const res = await window.haptic.cloudConfigure({ supabaseUrl, publishableKey });
-                  setData(res.snapshot);
-                  return { ok: res.ok, error: res.error };
-                }}
                 onAuth={async (mode, email, password) => {
                   const res = await window.haptic.cloudAuth({ mode, email, password });
                   setData(res.snapshot);
