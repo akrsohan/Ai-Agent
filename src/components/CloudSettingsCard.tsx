@@ -98,7 +98,7 @@ export const CloudSettingsCard: React.FC<Props> = ({ cloud, onAuth, onSignOut, o
             </div>
             <div className="space-y-2">
               <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" required className="field-input px-3 py-2 text-[12px]" />
-              <input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (at least 8 characters)" required minLength={8} className="field-input px-3 py-2 text-[12px]" />
+              <input type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (at least 8 characters)" required minLength={authMode === 'signup' ? 8 : undefined} className="field-input px-3 py-2 text-[12px]" />
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"><ShieldCheck size={12} className="text-status-ok" /> Local-first by design</span>
