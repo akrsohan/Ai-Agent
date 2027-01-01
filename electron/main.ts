@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { exec, execFile, spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import crypto from 'crypto';
+import { HAPTIC_SUPABASE_URL, HAPTIC_SUPABASE_PUBLISHABLE_KEY } from './cloudConfig';
 
 // Minimal shared types kept self-contained for CommonJS electron compile
 type ProviderId =
@@ -252,7 +253,7 @@ function createInitialState(): PersistedState {
     plugins: {},
     customPlugins: [],
     memoryByProject: {},
-    cloud: {},
+    cloud: { supabaseUrl: HAPTIC_SUPABASE_URL, plainAnonKey: HAPTIC_SUPABASE_PUBLISHABLE_KEY },
   };
 }
 
