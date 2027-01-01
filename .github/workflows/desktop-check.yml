@@ -23,3 +23,11 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Build Windows installer
+        run: npm run build:win
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Haptic-Windows-Installer
+          path: release/Haptic-Setup.exe
+          if-no-files-found: error
