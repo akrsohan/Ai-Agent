@@ -90,6 +90,7 @@ const hapticApi = {
   cloudAuth: (payload: { mode: 'signin' | 'signup'; email: string; password: string }) =>
     ipcRenderer.invoke('haptic:cloud-auth', payload),
   cloudSignout: () => ipcRenderer.invoke('haptic:cloud-signout'),
+  cloudPasswordReset: (email: string) => ipcRenderer.invoke('haptic:cloud-password-reset', email),
   cloudSync: () => ipcRenderer.invoke('haptic:cloud-sync'),
   onActivity: (cb: (event: any) => void) => {
     const handler = (_e: any, evt: any) => cb(evt);
