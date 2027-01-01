@@ -2240,221 +2240,145 @@ function registerIpcHandlers(): void {
   // ── Phase 7: Safe Supabase Cloud Auth & Metadata Sync ──
   const getCloudSecret = (enc?: string, plain?: string): string | null => {
     try {
-      if (enc && safeStorage.isEncryptionAvailable()) {
-        return safeStorage.decryptString(Buffer.from(enc, 'base64'));
-      }
+      if (enc && safeStorage.isEncryptionAvailable()) return safeStorage.decryptString(Buffer.from(enc, 'base64'));
       return plain || null;
-    } catch {
-      return null;
-    }
+    } catch { return null; }
   };
 
-  const normalizeSupabaseUrl = (raw: string): string =>
-    raw.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  const saveCloudTokenPair = (accessToken: string, refreshToken: string, user: any) => {
+    const acc = encryptSecret(accessToken);
+    const ref = encryptSecret(refreshToken);
+    state.cloud = {
+      ...state.cloud,
+      encryptedAccessToken: acc.encryptedKey,
+      plainAccessToken: acc.plainFallbackKey,
+      encryptedRefreshToken: ref.encryptedKey,
+      plainRefreshToken: ref.plainFallbackKey,
+      userId: user?.id || state.cloud?.userId,
+      userEmail: user?.email || state.cloud?.userEmail,
+      error: undefined,
+    };
+    saveState();
+  };
 
-  ipcMain.handle(
-    'haptic:cloud-configure',
-    (_e, payload: { supabaseUrl: string; publishableKey: string }) => {
-      const url = normalizeSupabaseUrl(payload.supabaseUrl || '');
-      const key = String(payload.publishableKey || '').trim();
-      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
-        return {
-          ok: false,
-          error: 'Enter a valid Supabase Project URL (e.g. https://xxxxx.supabase.co).',
-          snapshot: getSnapshot(),
-        };
-      }
-      if (/^sb_secret_/i.test(key)) {
-        return {
-          ok: false,
-          error:
-            'Security block: Never enter an sb_secret_ key in a desktop app. Use only the public Publishable / Anon key.',
-          snapshot: getSnapshot(),
-        };
-      }
-      if (!key) {
-        return { ok: false, error: 'Publishable / Anon key is required.', snapshot: getSnapshot() };
-      }
-      const enc = encryptSecret(key);
-      state.cloud = {
-        ...(state.cloud || {}),
-        supabaseUrl: url,
-        encryptedAnonKey: enc.encryptedKey,
-        plainAnonKey: enc.plainFallbackKey,
-        error: undefined,
-      };
-      saveState();
-      logActivity('success', 'security', 'Configured Supabase cloud endpoint', url);
-      return { ok: true, snapshot: getSnapshot() };
-    }
-  );
+  const cloudUrl = HAPTIC_SUPABASE_URL;
+  const cloudKey = HAPTIC_SUPABASE_PUBLISHABLE_KEY;
 
   ipcMain.handle(
     'haptic:cloud-auth',
     async (_e, payload: { mode: 'signin' | 'signup'; email: string; password: string }) => {
-      const url = state.cloud?.supabaseUrl;
-      const anonKey = getCloudSecret(state.cloud?.encryptedAnonKey, state.cloud?.plainAnonKey);
-      if (!url || !anonKey) {
-        return {
-          ok: false,
-          error: 'Configure your Supabase Project URL and Publishable Key first.',
-          snapshot: getSnapshot(),
-        };
-      }
-      const endpoint =
-        payload.mode === 'signup'
-          ? `${url}/auth/v1/signup`
-          : `${url}/auth/v1/token?grant_type=password`;
+      const email = String(payload.email || '').trim().toLowerCase();
+      const password = String(payload.password || '');
+      if (!email || !/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: 'Enter a valid email address.', snapshot: getSnapshot() };
+      if (password.length < 8) return { ok: false, error: 'Password must be at least 8 characters.', snapshot: getSnapshot() };
       try {
-        const res = await fetchJsonWithTimeout(
-          endpoint,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              apikey: anonKey,
-            },
-            body: JSON.stringify({
-              email: String(payload.email || '').trim(),
-              password: String(payload.password || ''),
-            }),
-          },
-          15000
-        );
+        const endpoint = payload.mode === 'signup'
+          ? `${cloudUrl}/auth/v1/signup`
+          : `${cloudUrl}/auth/v1/token?grant_type=password`;
+        const res = await fetchJsonWithTimeout(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: cloudKey },
+          body: JSON.stringify({ email, password }),
+        }, 20000);
         if (!res.ok) {
-          const msg =
-            res.json?.msg ||
-            res.json?.error_description ||
-            res.json?.message ||
-            `Authentication failed (HTTP ${res.status}).`;
+          const msg = res.json?.msg || res.json?.error_description || res.json?.message || `Authentication failed (HTTP ${res.status}).`;
           return { ok: false, error: msg, snapshot: getSnapshot() };
         }
         const accessToken = res.json?.access_token;
         const refreshToken = res.json?.refresh_token;
         const user = res.json?.user;
-        if (accessToken && user?.id) {
-          const encAcc = encryptSecret(accessToken);
-          const encRef = refreshToken ? encryptSecret(refreshToken) : {};
-          state.cloud = {
-            ...state.cloud,
-            encryptedAccessToken: encAcc.encryptedKey,
-            plainAccessToken: encAcc.plainFallbackKey,
-            encryptedRefreshToken: encRef.encryptedKey,
-            plainRefreshToken: encRef.plainFallbackKey,
-            userId: user.id,
-            userEmail: user.email || payload.email,
-            error: undefined,
-          };
-          saveState();
-          logActivity('success', 'security', `Signed in to Haptic Cloud: ${user.email || payload.email}`);
+        if (accessToken && refreshToken && user?.id) {
+          saveCloudTokenPair(accessToken, refreshToken, user);
+          logActivity('success', 'security', `Signed in to Haptic: ${user.email || email}`);
           return { ok: true, snapshot: getSnapshot() };
         }
         return {
           ok: true,
-          message: 'Account created! Please check your email to confirm your address before signing in.',
+          message: 'Account created. Check your email to verify your address, then sign in to Haptic.',
           snapshot: getSnapshot(),
         };
       } catch (err: any) {
-        return {
-          ok: false,
-          error: err?.message || 'Network error while contacting Supabase Auth.',
-          snapshot: getSnapshot(),
-        };
+        return { ok: false, error: err?.message || 'Network error while contacting Haptic Cloud.', snapshot: getSnapshot() };
       }
     }
   );
 
-  ipcMain.handle('haptic:cloud-signout', () => {
-    state.cloud = {
-      supabaseUrl: state.cloud?.supabaseUrl,
-      encryptedAnonKey: state.cloud?.encryptedAnonKey,
-      plainAnonKey: state.cloud?.plainAnonKey,
-    };
+  ipcMain.handle('haptic:cloud-signout', async () => {
+    const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken, state.cloud?.plainAccessToken);
+    if (accessToken) {
+      try {
+        await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/logout`, {
+          method: 'POST',
+          headers: { apikey: cloudKey, Authorization: `Bearer ${accessToken}` },
+        }, 10000);
+      } catch { /* Local sign-out must still complete while offline. */ }
+    }
+    state.cloud = { supabaseUrl: cloudUrl, plainAnonKey: cloudKey };
     saveState();
-    logActivity('info', 'security', 'Signed out from Haptic Cloud');
+    logActivity('info', 'security', 'Signed out from Haptic account');
     return getSnapshot();
   });
 
   ipcMain.handle('haptic:cloud-sync', async () => {
-    const url = state.cloud?.supabaseUrl;
-    const anonKey = getCloudSecret(state.cloud?.encryptedAnonKey, state.cloud?.plainAnonKey);
-    const accessToken = getCloudSecret(
-      state.cloud?.encryptedAccessToken,
-      state.cloud?.plainAccessToken
-    );
-    const userId = state.cloud?.userId;
-    if (!url || !anonKey || !accessToken || !userId) {
-      return { ok: false, error: 'Sign in to Haptic Cloud first.', snapshot: getSnapshot() };
+    const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken, state.cloud?.plainRefreshToken);
+    if (!refreshToken || !state.cloud?.userId) {
+      return { ok: false, error: 'Sign in to your Haptic account first.', snapshot: getSnapshot() };
     }
-    const headers = {
-      'Content-Type': 'application/json',
-      apikey: anonKey,
-      Authorization: `Bearer ${accessToken}`,
-      Prefer: 'resolution=merge-duplicates',
-    };
-
     try {
-      // Sync ONLY project metadata (names, no local file paths or source code!)
+      // Refresh on every explicit sync; Supabase refresh tokens rotate and are single-use.
+      const refreshed = await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: cloudKey },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      }, 15000);
+      if (!refreshed.ok || !refreshed.json?.access_token || !refreshed.json?.refresh_token) {
+        throw new Error(refreshed.json?.msg || refreshed.json?.error_description || 'Your session expired. Please sign in again.');
+      }
+      const accessToken = refreshed.json.access_token;
+      saveCloudTokenPair(accessToken, refreshed.json.refresh_token, refreshed.json.user);
+
+      const headers = {
+        'Content-Type': 'application/json',
+        apikey: cloudKey,
+        Authorization: `Bearer ${accessToken}`,
+        Prefer: 'resolution=merge-duplicates',
+      };
+      // Only project names/metadata are synced. Local paths and source files stay on this device.
       const projRows = state.projects.map((p) => ({
-        id: p.id,
-        user_id: userId,
-        name: p.name,
-        last_opened_at: p.lastOpenedAt,
+        id: p.id, user_id: state.cloud.userId, name: p.name, last_opened_at: p.lastOpenedAt,
       }));
-      if (projRows.length > 0) {
-        const pRes = await fetchJsonWithTimeout(
-          `${url}/rest/v1/haptic_projects`,
-          { method: 'POST', headers, body: JSON.stringify(projRows) },
-          15000
-        );
-        if (!pRes.ok) {
-          throw new Error(pRes.json?.message || `Project sync failed (HTTP ${pRes.status}). Run supabase/schema.sql first.`);
-        }
+      if (projRows.length) {
+        const pRes = await fetchJsonWithTimeout(`${cloudUrl}/rest/v1/haptic_projects`, {
+          method: 'POST', headers, body: JSON.stringify(projRows),
+        }, 15000);
+        if (!pRes.ok) throw new Error(pRes.json?.message || `Project sync failed (HTTP ${pRes.status}).`);
       }
 
-      // Sync chat history metadata (excludes images & local file contents)
       const chatRows: any[] = [];
       for (const [projKey, msgs] of Object.entries(state.chatsByProject || {})) {
-        for (const m of msgs) {
-          chatRows.push({
-            id: m.id,
-            user_id: userId,
-            project_key: projKey,
-            role: m.role,
-            content: m.content.slice(0, 12000),
-            provider_id: m.providerId || null,
-            model: m.model || null,
-            failover_from: m.failoverFrom || null,
-            created_at: m.timestamp,
-          });
-        }
+        for (const m of msgs) chatRows.push({
+          id: m.id, user_id: state.cloud.userId, project_key: projKey, role: m.role,
+          content: m.content.slice(0, 12000), provider_id: m.providerId || null,
+          model: m.model || null, failover_from: m.failoverFrom || null, created_at: m.timestamp,
+        });
       }
-      if (chatRows.length > 0) {
-        const cRes = await fetchJsonWithTimeout(
-          `${url}/rest/v1/haptic_chats`,
-          { method: 'POST', headers, body: JSON.stringify(chatRows.slice(-200)) },
-          20000
-        );
-        if (!cRes.ok) {
-          throw new Error(cRes.json?.message || `Chat sync failed (HTTP ${cRes.status}). Run supabase/schema.sql first.`);
-        }
+      if (chatRows.length) {
+        const cRes = await fetchJsonWithTimeout(`${cloudUrl}/rest/v1/haptic_chats`, {
+          method: 'POST', headers, body: JSON.stringify(chatRows.slice(-200)),
+        }, 20000);
+        if (!cRes.ok) throw new Error(cRes.json?.message || `Chat sync failed (HTTP ${cRes.status}).`);
       }
 
       state.cloud.lastSyncedAt = new Date().toISOString();
       state.cloud.error = undefined;
       saveState();
-      logActivity(
-        'success',
-        'security',
-        'Synced metadata to Haptic Cloud',
-        `${projRows.length} project(s), ${Math.min(chatRows.length, 200)} message(s) — zero source code uploaded`
-      );
+      logActivity('success', 'security', 'Synced Haptic account data', `${projRows.length} project(s), ${Math.min(chatRows.length, 200)} message(s); source code remains local.`);
       return { ok: true, snapshot: getSnapshot() };
     } catch (err: any) {
       const msg = err?.message || 'Cloud sync failed.';
       state.cloud.error = msg;
       saveState();
-      logActivity('error', 'security', 'Haptic Cloud sync failed', msg);
+      logActivity('error', 'security', 'Haptic account sync failed', msg);
       return { ok: false, error: msg, snapshot: getSnapshot() };
     }
   });
