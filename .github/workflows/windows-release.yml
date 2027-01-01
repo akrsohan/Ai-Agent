@@ -2,6 +2,7 @@ name: Haptic Windows Release
 
 on:
   push:
+    branches: [main]
     tags:
       - "v*"
 
@@ -30,4 +31,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          gh release create $env:GITHUB_REF_NAME release/Haptic-Setup.exe --title "Haptic $env:GITHUB_REF_NAME" --generate-notes
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "v$version" }
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag release/Haptic-Setup.exe --clobber
+          } else {
+            gh release create $tag release/Haptic-Setup.exe --title "Haptic $tag" --generate-notes
+          }
