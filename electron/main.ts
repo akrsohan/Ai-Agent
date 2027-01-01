@@ -2305,7 +2305,7 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('haptic:cloud-password-reset', async (_e, emailInput: string) => {
     const email = String(emailInput || '').trim().toLowerCase();
-    if (!email || !/^\\S+@\\S+\\.\\S+$/.test(email)) {
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
       return { ok: false, error: 'Enter a valid email address.' };
     }
     try {
