@@ -1549,7 +1549,7 @@ export default function App() {
                       </div>
                     </div>
                     <span className="shrink-0 rounded-[4px] bg-status-ok-soft px-2 py-0.5 text-[11px] font-medium text-status-ok">
-                      {data.safeStorageAvailable ? 'Active' : 'Local Fallback'}
+                      {data.safeStorageAvailable ? 'Active' : 'Unavailable'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4 px-5 py-3.5">
