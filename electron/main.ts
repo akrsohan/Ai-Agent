@@ -201,14 +201,21 @@ const DEFAULT_AGENTS: AgentRole[] = [
 
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'dist-electron', '.next', 'build', '.cache']);
 const DESTRUCTIVE_PATTERNS = [
-  /\brm\s+-rf\b/i,
+  /\brm\s+-[^\n]*r[^\n]*f\b/i,
   /\brmdir\s+\/s\b/i,
   /\bdel\s+\/s\b/i,
+  /\b(remove-item|ri)\b[^\n]*(-recurse|-r)\b/i,
+  /\b(clear-content|clear-disk|format-volume|format-disk)\b/i,
   /\bformat\s+[a-z]:/i,
+  /\bdiskpart\b/i,
+  /\breg\s+delete\b/i,
+  /\btruncate\b/i,
   /\bdrop\s+table\b/i,
   /\bdrop\s+database\b/i,
   /\bgit\s+push\s+--force\b/i,
   /\bgit\s+reset\s+--hard\b/i,
+  /\bgit\s+clean\s+-[^\n]*f/i,
+  /\bgit\s+(checkout|restore)\s+--\s+\./i,
   /\bshutdown\b/i,
 ];
 
@@ -1203,7 +1210,7 @@ function registerIpcHandlers(): void {
     try {
       const entries = fs.readdirSync(target, { withFileTypes: true });
       return entries
-        .filter((e) => !IGNORED_DIRS.has(e.name))
+        .filter((e) => !IGNORED_DIRS.has(e.name) && !e.isSymbolicLink())
         .map((e) => {
           const full = path.join(target, e.name);
           let size: number | undefined;
