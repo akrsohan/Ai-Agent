@@ -2,101 +2,103 @@
    Warm materiality, disciplined typography, precise technical detail.
    This layer intentionally replaces the previous blue/violet lighting system.
 */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #141612;
-  --bg-alt: #1a1d17;
-  --surface: #20231d;
-  --surface-2: #292d25;
-  --border: rgba(232, 230, 215, .10);
-  --border-strong: rgba(232, 230, 215, .17);
-  --border-accent: rgba(225, 117, 82, .48);
-  --ink: #f0eee5;
-  --ink-2: #c7c8bb;
-  --ink-muted: #999c8e;
-  --ink-faint: #74796b;
-  --accent: #e87955;
-  --accent-hover: #f08a67;
-  --accent-soft: rgba(232, 121, 85, .12);
-  --accent-ink: #f2e8dc;
-  --prism-1: #e87955;
-  --prism-2: #d6b37c;
-  --prism-3: #aab18b;
-  --prism-4: #8fa39a;
-  --gold: #d6b37c;
-  --gold-soft: rgba(214, 179, 124, .10);
-  --ok: #9caf83;
-  --ok-soft: rgba(156, 175, 131, .13);
-  --err: #e27d6b;
-  --err-soft: rgba(226, 125, 107, .12);
-  --page-bg: #141612;
-  --nav-bg: rgba(20, 22, 18, .96);
-  --nav-border: rgba(232, 230, 215, .10);
-  --footer-bg: #10120f;
+  /* Neutral graphite: deliberately avoids green/blue colour casts. */
+  --bg: #171819;
+  --bg-alt: #1d1f20;
+  --surface: #242627;
+  --surface-2: #2d3031;
+  --border: rgba(241, 239, 231, .10);
+  --border-strong: rgba(241, 239, 231, .18);
+  --border-accent: rgba(218, 126, 96, .48);
+  --ink: #f3f1eb;
+  --ink-2: #d0cec7;
+  --ink-muted: #aaa9a2;
+  --ink-faint: #85857f;
+  --accent: #d77b5d;
+  --accent-hover: #e18a6d;
+  --accent-soft: rgba(215, 123, 93, .13);
+  --accent-ink: #f4e9e2;
+  --prism-1: #d77b5d;
+  --prism-2: #c7a77c;
+  --prism-3: #a5a99a;
+  --prism-4: #91a3a0;
+  --gold: #c7a77c;
+  --gold-soft: rgba(199, 167, 124, .10);
+  --ok: #a4b99a;
+  --ok-soft: rgba(164, 185, 154, .13);
+  --err: #e28b7b;
+  --err-soft: rgba(226, 139, 123, .12);
+  --page-bg: #171819;
+  --nav-bg: rgba(23, 24, 25, .97);
+  --nav-border: rgba(241, 239, 231, .10);
+  --footer-bg: #121314;
   --title-grad: none;
   --title-dim-grad: none;
   --hero-grid: transparent;
   --prism-glow: none;
-  --horizon-line: #e87955;
-  --dl-bg: #20231d;
-  --btn-prim-bg: #e87955;
-  --btn-prim-ink: #171812;
+  --horizon-line: #d77b5d;
+  --dl-bg: #242627;
+  --btn-prim-bg: #d77b5d;
+  --btn-prim-ink: #191817;
   --btn-prim-shadow: none;
-  --frame-shadow: 0 26px 70px rgba(0, 0, 0, .34), 0 0 0 1px rgba(240, 238, 229, .08);
-  --code-cm: #858b7d;
-  --code-kw: #e87955;
-  --code-at: #d6b37c;
-  --code-st: #aabf91;
+  --frame-shadow: 0 26px 70px rgba(0, 0, 0, .38), 0 0 0 1px rgba(243, 241, 235, .08);
+  --code-cm: #999a94;
+  --code-kw: #e18a6d;
+  --code-at: #c7a77c;
+  --code-st: #a9bd9d;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f2efe7;
-  --bg-alt: #e9e6dc;
-  --surface: #f8f6f0;
-  --surface-2: #e7e4da;
-  --border: rgba(31, 34, 27, .11);
-  --border-strong: rgba(31, 34, 27, .19);
-  --border-accent: rgba(180, 75, 49, .42);
-  --ink: #20221c;
-  --ink-2: #45483e;
-  --ink-muted: #696d60;
-  --ink-faint: #888b7f;
-  --accent: #b94f35;
-  --accent-hover: #a8442c;
-  --accent-soft: rgba(185, 79, 53, .10);
-  --accent-ink: #8f3927;
-  --prism-1: #b94f35;
-  --prism-2: #92734d;
-  --prism-3: #788267;
-  --prism-4: #657d74;
-  --gold: #806b4c;
-  --gold-soft: rgba(128, 107, 76, .09);
-  --ok: #58734b;
-  --ok-soft: rgba(88, 115, 75, .10);
-  --err: #a84436;
-  --err-soft: rgba(168, 68, 54, .09);
-  --page-bg: #f2efe7;
-  --nav-bg: rgba(242, 239, 231, .96);
-  --nav-border: rgba(31, 34, 27, .12);
-  --footer-bg: #e8e5dc;
+  /* Clean neutral paper and high-contrast ink for calmer, clearer reading. */
+  --bg: #f7f7f4;
+  --bg-alt: #eeefeb;
+  --surface: #ffffff;
+  --surface-2: #e8eae5;
+  --border: rgba(27, 30, 32, .10);
+  --border-strong: rgba(27, 30, 32, .18);
+  --border-accent: rgba(164, 75, 52, .40);
+  --ink: #1b1e20;
+  --ink-2: #34383a;
+  --ink-muted: #555b5e;
+  --ink-faint: #747b7e;
+  --accent: #a94e37;
+  --accent-hover: #963f2b;
+  --accent-soft: rgba(169, 78, 55, .09);
+  --accent-ink: #873b29;
+  --prism-1: #a94e37;
+  --prism-2: #806b50;
+  --prism-3: #65765f;
+  --prism-4: #58736c;
+  --gold: #806b50;
+  --gold-soft: rgba(128, 107, 80, .09);
+  --ok: #4f7048;
+  --ok-soft: rgba(79, 112, 72, .10);
+  --err: #a44335;
+  --err-soft: rgba(164, 67, 53, .09);
+  --page-bg: #f7f7f4;
+  --nav-bg: rgba(247, 247, 244, .97);
+  --nav-border: rgba(27, 30, 32, .11);
+  --footer-bg: #e9ebe6;
   --title-grad: none;
   --title-dim-grad: none;
   --hero-grid: transparent;
   --prism-glow: none;
-  --horizon-line: #b94f35;
-  --dl-bg: #e7e4da;
-  --btn-prim-bg: #b94f35;
-  --btn-prim-ink: #fffaf2;
+  --horizon-line: #a94e37;
+  --dl-bg: #eeefeb;
+  --btn-prim-bg: #a94e37;
+  --btn-prim-ink: #fffaf7;
   --btn-prim-shadow: none;
-  --frame-shadow: 0 24px 60px rgba(35, 34, 27, .13), 0 0 0 1px rgba(31, 34, 27, .12);
-  --code-cm: #858b7d;
-  --code-kw: #b94f35;
-  --code-at: #806b4c;
-  --code-st: #58734b;
+  --frame-shadow: 0 24px 60px rgba(28, 31, 30, .12), 0 0 0 1px rgba(27, 30, 32, .11);
+  --code-cm: #747b7e;
+  --code-kw: #a94e37;
+  --code-at: #806b50;
+  --code-st: #4f7048;
 }
 
 html { scroll-behavior: smooth; }
@@ -105,7 +107,7 @@ body {
   background-image: none;
   background-attachment: initial;
   color: var(--ink);
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-family: 'Inter', 'Segoe UI', sans-serif;\n  font-size: 14px;\n  line-height: 1.55;\n  -webkit-font-smoothing: antialiased;\n  text-rendering: optimizeLegibility;
   letter-spacing: -.012em;
 }
 code, kbd, .ide-tree, .ide-code, .ide-term-body, .pv-url,
@@ -241,14 +243,14 @@ code, kbd, .ide-tree, .ide-code, .ide-term-body, .pv-url,
   line-height: 1.04;
   letter-spacing: -.06em;
 }
-.section-intro p { max-width: 610px; line-height: 1.7; }
+.section-intro p { max-width: 610px; line-height: 1.75; color: var(--ink-muted); }
 .split { gap: 72px; padding: 58px 0; }
 .split-copy h3 {
   font-size: clamp(25px, 2.5vw, 34px);
   letter-spacing: -.045em;
   line-height: 1.12;
 }
-.split-copy p { line-height: 1.75; }
+.split-copy p { line-height: 1.78; color: var(--ink-muted); }
 .arch-diagram, .failover-card, .demo-action, .dl-right {
   border-radius: 5px;
   background: var(--surface);
