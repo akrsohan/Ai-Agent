@@ -2579,6 +2579,8 @@ function createWindow(): void {
 app.whenReady().then(() => {
   state = loadState();
   authSession = loadAuthSession();
+  // Persist removal of legacy token fields after the one-time migration above.
+  saveState();
   registerIpcHandlers();
   createWindow();
 
