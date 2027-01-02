@@ -706,7 +706,7 @@ function getSnapshot() {
     const key = p.authType === 'apiKey' ? decryptSecret(p) : null;
     return {
       id: p.id,
-      connected: p.connected,
+      connected: p.connected && (p.authType === 'local' || Boolean(key)),
       authType: p.authType,
       maskedKey: p.authType === 'apiKey' ? maskSecret(key) : undefined,
       baseUrl: p.baseUrl,
@@ -728,7 +728,7 @@ function getSnapshot() {
     fallbackOrder: state.fallbackOrder,
     safeStorageAvailable: safeStorage.isEncryptionAvailable(),
     github: {
-      connected: Boolean(state.github?.connected),
+      connected: Boolean(state.github?.connected && decryptGitHubToken()),
       username: state.github?.username,
       name: state.github?.name,
       avatarUrl: state.github?.avatarUrl,
@@ -762,21 +762,33 @@ function resolveInsideActiveProject(targetPath: string): string | null {
     let cursor = lexicalTarget;
     const missing: string[] = [];
     while (true) {
+      let exists = false;
       try {
         // lstat detects symlinks, including dangling links, before a write can follow them.
         fs.lstatSync(cursor);
-        const realCursor = fs.realpathSync(cursor);
+        exists = true;
+      } catch (error: any) {
+        if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') return null;
+      }
+
+      if (exists) {
+        let realCursor: string;
+        try {
+          realCursor = fs.realpathSync(cursor);
+        } catch {
+          // A dangling or inaccessible symlink is never treated as a missing directory.
+          return null;
+        }
         const canonicalTarget = path.resolve(realCursor, ...missing);
         const relative = path.relative(realRoot, canonicalTarget);
         if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) return null;
         return canonicalTarget;
-      } catch (error: any) {
-        if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') return null;
-        const parent = path.dirname(cursor);
-        if (parent === cursor) return null;
-        missing.unshift(path.basename(cursor));
-        cursor = parent;
       }
+
+      const parent = path.dirname(cursor);
+      if (parent === cursor) return null;
+      missing.unshift(path.basename(cursor));
+      cursor = parent;
     }
   } catch {
     return null;
