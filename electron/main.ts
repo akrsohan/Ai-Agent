@@ -1710,7 +1710,7 @@ function registerIpcHandlers(): void {
         };
         history.push(errMsg);
         conversation.updatedAt = errMsg.timestamp;
-        state.chatsByProject[projectKey] = history;
+        if (state.activeConversationByProject[projectKey] === conversation.id) state.chatsByProject[projectKey] = history;
         saveState();
         return { ok: false, error: result.error, snapshot: getSnapshot() };
       }
@@ -1728,7 +1728,7 @@ function registerIpcHandlers(): void {
       };
       history.push(assistantMsg);
       conversation.updatedAt = assistantMsg.timestamp;
-      state.chatsByProject[projectKey] = history;
+      if (state.activeConversationByProject[projectKey] === conversation.id) state.chatsByProject[projectKey] = history;
       saveState();
       logActivity(
         'success',
