@@ -689,6 +689,39 @@ export default function App() {
     );
   }
 
+  if (!data.cloud.signedIn) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-10 text-ink-primary">
+        <div className="w-full max-w-[460px] space-y-5">
+          <div className="text-center">
+            <div className="text-[28px] font-semibold tracking-tight">Haptic</div>
+            <p className="mt-1 text-[12px] text-ink-muted">Sign in to continue to your local workspace.</p>
+          </div>
+          <CloudSettingsCard
+            cloud={data.cloud}
+            onAuth={async (mode, email, password) => {
+              const res = await window.haptic.cloudAuth({ mode, email, password });
+              setData(res.snapshot);
+              return { ok: res.ok, error: res.error, message: res.message };
+            }}
+            onSignOut={async () => {
+              setData(await window.haptic.cloudSignout());
+            }}
+            onSync={async () => {
+              const res = await window.haptic.cloudSync();
+              setData(res.snapshot);
+              return { ok: res.ok, error: res.error };
+            }}
+          />
+          <p className="text-center text-[10.5px] leading-relaxed text-ink-faint">
+            Your projects, conversations, provider credentials and settings remain stored locally on this computer.
+            Signing in does not upload your workspace.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-canvas text-ink-primary">
       {/* ─── Titlebar (36px) ─── */}
