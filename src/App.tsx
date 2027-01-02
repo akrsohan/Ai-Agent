@@ -148,7 +148,7 @@ export default function App() {
   const [termInput, setTermInput] = useState('');
   const [termRunning, setTermRunning] = useState(false);
   const [termLogs, setTermLogs] = useState<
-    { cmd: string; output: string; ok: boolean; needsApproval?: boolean }[]
+    { cmd: string; output: string; ok: boolean }[]
   >([]);
 
   useEffect(() => {
@@ -508,7 +508,7 @@ export default function App() {
     }
 
     if (action.type === 'run_command' && action.command) {
-      const res = await window.haptic.runCommand({ command: action.command, approved: true });
+      const res = await window.haptic.runCommand({ command: action.command });
       const combined = [res.stdout, res.stderr].filter(Boolean).join('\n') || '(No output)';
       setTermLogs((prev) => [
         ...prev,
@@ -534,22 +534,26 @@ export default function App() {
     setActionResults((prev) => ({ ...prev, [action.id]: { status: 'rejected' } }));
   };
 
-  const handleRunCommand = async (cmdOverride?: string, approved = false) => {
+  const handleRunCommand = async (cmdOverride?: string) => {
     const cmd = (cmdOverride ?? termInput).trim();
     if (!cmd || termRunning) return;
     if (!cmdOverride) setTermInput('');
     setTermRunning(true);
-    const res = await window.haptic.runCommand({ command: cmd, approved });
-    setTermRunning(false);
-    setTermLogs((prev) => [
-      ...prev,
-      {
-        cmd,
-        output: [res.stdout, res.stderr].filter(Boolean).join('\n') || '(No output)',
-        ok: res.ok,
-        needsApproval: res.needsApproval,
-      },
-    ]);
+    try {
+      const res = await window.haptic.runCommand({ command: cmd });
+      setTermLogs((prev) => [
+        ...prev,
+        {
+          cmd,
+          output: [res.stdout, res.stderr].filter(Boolean).join('\n') || '(No output)',
+          ok: res.ok,
+        },
+      ]);
+    } catch (error: any) {
+      setTermLogs((prev) => [...prev, { cmd, output: error?.message || 'Command execution failed.', ok: false }]);
+    } finally {
+      setTermRunning(false);
+    }
   };
 
   const moveFallback = async (idx: number, dir: -1 | 1) => {
@@ -1197,15 +1201,7 @@ export default function App() {
                               >
                                 {l.output}
                               </pre>
-                              {l.needsApproval && (
-                                <button
-                                  onClick={() => handleRunCommand(l.cmd, true)}
-                                  className="btn-secondary !h-6 !px-2 !text-[11px] !text-status-warn"
-                                >
-                                  <AlertTriangle size={11} />
-                                  Confirm &amp; Execute
-                                </button>
-                              )}
+
                             </div>
                           ))
                         )}
