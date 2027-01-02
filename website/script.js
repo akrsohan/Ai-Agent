@@ -1,42 +1,36 @@
 (function () {
   'use strict';
-
   var root = document.documentElement;
   var themeKey = 'haptic-web-theme';
   var themeToggle = document.getElementById('themeToggle');
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Theme preference: keep the visitor's choice, but never let storage failure break the page.
+  // Theme preference: storage errors must never break the page.
   try {
-    var savedTheme = localStorage.getItem(themeKey);
-    if (savedTheme === 'light' || savedTheme === 'dark') root.setAttribute('data-theme', savedTheme);
+    var saved = localStorage.getItem(themeKey);
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
   } catch (error) {}
-
-  function syncThemeControl() {
+  function syncTheme() {
     if (!themeToggle) return;
     var light = root.getAttribute('data-theme') === 'light';
     themeToggle.setAttribute('aria-pressed', light ? 'true' : 'false');
     themeToggle.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
     themeToggle.setAttribute('title', light ? 'Switch to dark theme' : 'Switch to light theme');
   }
-  syncThemeControl();
+  syncTheme();
+  if (themeToggle) themeToggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(themeKey, next); } catch (error) {}
+    syncTheme();
+  });
 
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem(themeKey, next); } catch (error) {}
-      syncThemeControl();
-    });
-  }
-
-  // Workspace showcase tabs: mouse, touch, and arrow-key navigation.
-  var showcaseTabs = Array.prototype.slice.call(document.querySelectorAll('.sc-tab'));
-  var showcasePanes = Array.prototype.slice.call(document.querySelectorAll('.sc-pane'));
-
-  function activateShowcaseTab(tab, moveFocus) {
+  // Accessible showcase tabs: click/touch plus arrow, Home and End keys.
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.sc-tab'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('.sc-pane'));
+  function activateTab(tab, moveFocus) {
     var target = tab.getAttribute('data-pane');
-    showcaseTabs.forEach(function (item) {
+    tabs.forEach(function (item) {
       var active = item === tab;
       item.classList.toggle('active', active);
       item.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -47,40 +41,38 @@
         item.setAttribute('aria-controls', pane.id);
       }
     });
-    showcasePanes.forEach(function (pane) {
+    panes.forEach(function (pane) {
       var active = pane.getAttribute('data-pane-content') === target;
       pane.classList.toggle('active', active);
       pane.hidden = !active;
     });
     if (moveFocus) tab.focus();
   }
-
-  showcaseTabs.forEach(function (tab, index) {
-    tab.addEventListener('click', function () { activateShowcaseTab(tab, false); });
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { activateTab(tab, false); });
     tab.addEventListener('keydown', function (event) {
       var next = index;
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % showcaseTabs.length;
-      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + showcaseTabs.length) % showcaseTabs.length;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + tabs.length) % tabs.length;
       else if (event.key === 'Home') next = 0;
-      else if (event.key === 'End') next = showcaseTabs.length - 1;
+      else if (event.key === 'End') next = tabs.length - 1;
       else return;
       event.preventDefault();
-      activateShowcaseTab(showcaseTabs[next], true);
+      activateTab(tabs[next], true);
     });
   });
-  if (showcaseTabs.length) activateShowcaseTab(showcaseTabs.find(function (tab) { return tab.classList.contains('active'); }) || showcaseTabs[0], false);
+  if (tabs.length) activateTab(tabs.find(function (tab) { return tab.classList.contains('active'); }) || tabs[0], false);
 
-  // Plugin filters are filters, not tabs: expose their pressed state accurately.
+  // Plugin category filters: expose selected state and visible result count.
   var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.pf'));
   var pluginCards = Array.prototype.slice.call(document.querySelectorAll('.pg-card'));
-  var pluginCount = document.querySelector('.plugin-count');
+  var countLabel = document.querySelector('.plugin-count');
   var filterGroup = document.querySelector('.plugin-filters');
   if (filterGroup) {
     filterGroup.setAttribute('role', 'group');
     filterGroup.setAttribute('aria-label', 'Filter plugins by category');
   }
-
-  function applyPluginFilter(button) {
+  function filterPlugins(button) {
     var category = button.getAttribute('data-cat');
     var visible = 0;
     filterButtons.forEach(function (item) {
@@ -90,24 +82,22 @@
     });
     pluginCards.forEach(function (card) {
       var match = category === 'All' || card.getAttribute('data-cat') === category;
-      card.classList.toggle('hidden', !match);
       card.hidden = !match;
+      card.classList.toggle('hidden', !match);
       if (match) visible += 1;
     });
-    if (pluginCount) pluginCount.textContent = category === 'All'
+    if (countLabel) countLabel.textContent = category === 'All'
       ? visible + ' integrations · Extensible JSON catalog + Custom MCP'
       : visible + ' ' + category + ' integrations';
   }
-
   filterButtons.forEach(function (button) {
-    button.addEventListener('click', function () { applyPluginFilter(button); });
+    button.addEventListener('click', function () { filterPlugins(button); });
   });
-  if (filterButtons.length) applyPluginFilter(filterButtons.find(function (button) { return button.classList.contains('active'); }) || filterButtons[0]);
+  if (filterButtons.length) filterPlugins(filterButtons.find(function (button) { return button.classList.contains('active'); }) || filterButtons[0]);
 
-  // Approval demo is a simulation only; announce the result and provide a reliable reset.
+  // The approval card is explicitly a demo; state changes are announced to assistive tech.
   var stateBadge = document.getElementById('demoActionState');
   var buttonWrap = document.getElementById('demoActionBtns');
-
   function setDemoState(kind, label) {
     if (!stateBadge || !buttonWrap) return;
     stateBadge.className = 'da-state ' + kind;
@@ -116,14 +106,12 @@
     var reset = document.getElementById('demoReset');
     if (reset) reset.addEventListener('click', resetDemo);
   }
-
   function bindDemoButtons() {
     var apply = document.getElementById('demoApply');
     var reject = document.getElementById('demoReject');
     if (apply) apply.addEventListener('click', function () { setDemoState('applied', 'Demo approved'); });
     if (reject) reject.addEventListener('click', function () { setDemoState('rejected', 'Demo rejected'); });
   }
-
   function resetDemo() {
     if (!stateBadge || !buttonWrap) return;
     stateBadge.className = 'da-state';
@@ -132,141 +120,126 @@
       '<button type="button" class="btn btn-ghost btn-sm" id="demoReject">Reject</button>' +
       '<button type="button" class="btn btn-primary btn-sm" id="demoApply">Apply Change</button>';
     bindDemoButtons();
-    var firstButton = document.getElementById('demoReject');
-    if (firstButton) firstButton.focus();
+    var first = document.getElementById('demoReject');
+    if (first) first.focus();
   }
+  if (stateBadge) stateBadge.setAttribute('aria-live', 'polite');
   bindDemoButtons();
 
-  // Scroll reveal: fail open so content remains visible if observers are unavailable.
+  // Reveal content progressively, but fail open when motion/observers are unavailable.
   var revealItems = document.querySelectorAll('.reveal');
   if (!reducedMotion && 'IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
+    var revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
+          revealObserver.unobserve(entry.target);
         }
       });
     }, { threshold: 0.06, rootMargin: '0px 0px 40px 0px' });
-    revealItems.forEach(function (item) { observer.observe(item); });
+    revealItems.forEach(function (item) { revealObserver.observe(item); });
   } else {
     revealItems.forEach(function (item) { item.classList.add('visible'); });
   }
 
-  // Optional hero video: hide a missing asset without leaving a broken media layer.
+  // Optional video asset; hide missing media without affecting the hero fallback.
   var heroVideo = document.getElementById('heroVideo');
   if (heroVideo) {
     heroVideo.addEventListener('canplay', function () { heroVideo.classList.add('ready'); });
     heroVideo.addEventListener('error', function () { heroVideo.hidden = true; });
   }
 
-  // Decorative canvas pauses when off-screen/backgrounded and respects reduced motion.
+  // Decorative canvas animation pauses off-screen and when the tab is backgrounded.
   var canvas = document.getElementById('heroCanvas');
   if (!canvas || !canvas.getContext || reducedMotion) return;
-  var context = canvas.getContext('2d');
-  if (!context) return;
-
-  var width = 0;
-  var height = 0;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var width = 0, height = 0;
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var gridSize = 72;
   var pointer = { x: 0.5, y: 0.24, tx: 0.5, ty: 0.24 };
   var pulses = [];
-  var animationFrame = 0;
-  var inViewport = true;
-  var colors = ['147, 197, 253', '196, 181, 253', '249, 168, 212'];
+  var frame = 0;
+  var inView = true;
+  var palette = ['147, 197, 253', '196, 181, 253', '249, 168, 212'];
 
-  function resizeCanvas() {
+  function resize() {
     var rect = canvas.parentElement.getBoundingClientRect();
     width = rect.width;
     height = rect.height;
     canvas.width = Math.max(1, Math.floor(width * dpr));
     canvas.height = Math.max(1, Math.floor(height * dpr));
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-
   function spawnPulse() {
     var horizontal = Math.random() > 0.42;
     var extent = horizontal ? height * 0.58 : width;
-    var maxLines = Math.max(2, Math.floor(extent / gridSize));
-    var position = Math.max(1, Math.floor(Math.random() * maxLines)) * gridSize;
+    var lines = Math.max(2, Math.floor(extent / gridSize));
+    var position = Math.max(1, Math.floor(Math.random() * lines)) * gridSize;
     var forward = Math.random() > 0.5;
     pulses.push({
-      horizontal: horizontal,
-      position: position,
+      horizontal: horizontal, position: position,
       progress: forward ? -160 : (horizontal ? width : height) + 160,
       speed: (forward ? 1 : -1) * (1.4 + Math.random() * 1.6),
       length: 120 + Math.random() * 120,
-      color: colors[Math.floor(Math.random() * colors.length)]
+      color: palette[Math.floor(Math.random() * palette.length)]
     });
   }
-
-  function renderFrame() {
-    animationFrame = 0;
-    if (!inViewport || document.hidden) return;
+  function draw() {
+    frame = 0;
+    if (!inView || document.hidden) return;
     pointer.x += (pointer.tx - pointer.x) * 0.045;
     pointer.y += (pointer.ty - pointer.y) * 0.045;
-    context.clearRect(0, 0, width, height);
-
+    ctx.clearRect(0, 0, width, height);
     var light = root.getAttribute('data-theme') === 'light';
-    var sx = pointer.x * width;
-    var sy = pointer.y * height;
-    var spotlight = context.createRadialGradient(sx, sy, 0, sx, sy, 420);
-    spotlight.addColorStop(0, light ? 'rgba(124, 58, 237, 0.09)' : 'rgba(196, 181, 253, 0.085)');
-    spotlight.addColorStop(0.45, light ? 'rgba(59, 130, 246, 0.05)' : 'rgba(147, 197, 253, 0.045)');
-    spotlight.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    context.fillStyle = spotlight;
-    context.fillRect(0, 0, width, height);
-
+    var x = pointer.x * width, y = pointer.y * height;
+    var spot = ctx.createRadialGradient(x, y, 0, x, y, 420);
+    spot.addColorStop(0, light ? 'rgba(124, 58, 237, 0.09)' : 'rgba(196, 181, 253, 0.085)');
+    spot.addColorStop(0.45, light ? 'rgba(59, 130, 246, 0.05)' : 'rgba(147, 197, 253, 0.045)');
+    spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, width, height);
     if (pulses.length < 5 && Math.random() < 0.03) spawnPulse();
-    for (var i = pulses.length - 1; i >= 0; i -= 1) {
-      var pulse = pulses[i];
+    for (var i = pulses.length - 1; i >= 0; i--) {
+      var pulse = pulses[i], gradient;
       pulse.progress += pulse.speed;
-      var peak = light ? 0.38 : 0.52;
-      var gradient;
-      context.beginPath();
+      ctx.beginPath();
       if (pulse.horizontal) {
-        gradient = context.createLinearGradient(pulse.progress, pulse.position, pulse.progress + pulse.length, pulse.position);
-        context.moveTo(pulse.progress, pulse.position + 0.5);
-        context.lineTo(pulse.progress + pulse.length, pulse.position + 0.5);
+        gradient = ctx.createLinearGradient(pulse.progress, pulse.position, pulse.progress + pulse.length, pulse.position);
+        ctx.moveTo(pulse.progress, pulse.position + 0.5);
+        ctx.lineTo(pulse.progress + pulse.length, pulse.position + 0.5);
         if (pulse.progress > width + 200 || pulse.progress < -pulse.length - 200) pulses.splice(i, 1);
       } else {
-        gradient = context.createLinearGradient(pulse.position, pulse.progress, pulse.position, pulse.progress + pulse.length);
-        context.moveTo(pulse.position + 0.5, pulse.progress);
-        context.lineTo(pulse.position + 0.5, pulse.progress + pulse.length);
+        gradient = ctx.createLinearGradient(pulse.position, pulse.progress, pulse.position, pulse.progress + pulse.length);
+        ctx.moveTo(pulse.position + 0.5, pulse.progress);
+        ctx.lineTo(pulse.position + 0.5, pulse.progress + pulse.length);
         if (pulse.progress > height + 200 || pulse.progress < -pulse.length - 200) pulses.splice(i, 1);
       }
       gradient.addColorStop(0, 'rgba(' + pulse.color + ',0)');
-      gradient.addColorStop(0.5, 'rgba(' + pulse.color + ',' + peak + ')');
+      gradient.addColorStop(0.5, 'rgba(' + pulse.color + ',' + (light ? 0.38 : 0.52) + ')');
       gradient.addColorStop(1, 'rgba(' + pulse.color + ',0)');
-      context.strokeStyle = gradient;
-      context.lineWidth = 1;
-      context.stroke();
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
-    animationFrame = window.requestAnimationFrame(renderFrame);
+    frame = window.requestAnimationFrame(draw);
   }
-
-  function startCanvas() {
-    if (inViewport && !document.hidden && !animationFrame) animationFrame = window.requestAnimationFrame(renderFrame);
+  function start() {
+    if (inView && !document.hidden && !frame) frame = window.requestAnimationFrame(draw);
   }
-  function stopCanvas() {
-    if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    animationFrame = 0;
+  function stop() {
+    if (frame) window.cancelAnimationFrame(frame);
+    frame = 0;
   }
-
-  resizeCanvas();
+  resize();
   spawnPulse();
   spawnPulse();
-  window.addEventListener('resize', resizeCanvas, { passive: true });
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stopCanvas();
-    else startCanvas();
-  });
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
   if ('IntersectionObserver' in window) {
     var canvasObserver = new IntersectionObserver(function (entries) {
-      inViewport = entries[0].isIntersecting;
-      if (inViewport) startCanvas();
-      else stopCanvas();
+      inView = entries[0].isIntersecting;
+      if (inView) start(); else stop();
     });
     canvasObserver.observe(canvas);
   }
@@ -275,5 +248,5 @@
     pointer.tx = (event.clientX - rect.left) / Math.max(1, rect.width);
     pointer.ty = (event.clientY - rect.top) / Math.max(1, rect.height);
   }, { passive: true });
-  startCanvas();
+  start();
 })();
