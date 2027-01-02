@@ -246,6 +246,8 @@ export const ChatPanel: React.FC<Props> = ({
     }
   };
 
+  const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId);
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-rail">
       {/* Local conversation history */}
