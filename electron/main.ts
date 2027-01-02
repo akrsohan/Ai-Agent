@@ -1075,10 +1075,37 @@ async function callProviderChat(
   }
 }
 
-function registerIpcHandlers(): void {
-  ipcMain.handle('haptic:get-state', () => getSnapshot());
+function isTrustedIpcSender(event: IpcMainInvokeEvent): boolean {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return false;
+  const frameUrl = event.senderFrame?.url || event.sender.getURL();
+  try {
+    if (process.env.VITE_DEV_SERVER_URL) {
+      return new URL(frameUrl).origin === new URL(process.env.VITE_DEV_SERVER_URL).origin;
+    }
+    const trustedEntry = pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
+    return frameUrl.split('#')[0] === trustedEntry;
+  } catch {
+    return false;
+  }
+}
 
-  ipcMain.handle('haptic:open-external', async (_e, url: string) => {
+function registerIpcHandler(
+  channel: string,
+  listener: (event: IpcMainInvokeEvent, ...args: any[]) => any
+): void {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!isTrustedIpcSender(event)) {
+      console.warn(`Blocked IPC request from an untrusted renderer: ${channel}`);
+      throw new Error('Untrusted renderer IPC request blocked.');
+    }
+    return listener(event, ...args);
+  });
+}
+
+function registerIpcHandlers(): void {
+  registerIpcHandler('haptic:get-state', () => getSnapshot());
+
+  registerIpcHandler('haptic:open-external', async (_e, url: string) => {
     if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
       await shell.openExternal(url);
       return true;
@@ -1086,12 +1113,12 @@ function registerIpcHandlers(): void {
     return false;
   });
 
-  ipcMain.handle('haptic:copy-text', (_e, text: string) => {
+  registerIpcHandler('haptic:copy-text', (_e, text: string) => {
     clipboard.writeText(String(text));
     return true;
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:save-image',
     async (_e, payload: { data: string; mimeType: string; suggestedName?: string }) => {
       if (!mainWindow) return { ok: false, error: 'Window unavailable.' };
@@ -1119,7 +1146,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:pick-project-folder', async () => {
+  registerIpcHandler('haptic:pick-project-folder', async () => {
     if (!mainWindow) return null;
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'Select Local Project Folder — Haptic',
@@ -1144,7 +1171,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:set-active-project', (_e, projectId: string) => {
+  registerIpcHandler('haptic:set-active-project', (_e, projectId: string) => {
     const project = state.projects.find((p) => p.id === projectId);
     if (project) {
       state.activeProjectId = project.id;
@@ -1155,7 +1182,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:list-files', (_e, dirPath?: string) => {
+  registerIpcHandler('haptic:list-files', (_e, dirPath?: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return [];
     const requestedTarget = dirPath ? path.resolve(dirPath) : path.resolve(active.path);
@@ -1189,7 +1216,7 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('haptic:read-file', (_e, filePath: string) => {
+  registerIpcHandler('haptic:read-file', (_e, filePath: string) => {
     const safePath = resolveInsideActiveProject(filePath);
     if (!safePath) {
       return { ok: false, error: 'Access denied: file is outside the active project folder or resolves through an unsafe symlink.' };
@@ -1207,13 +1234,13 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('haptic:get-project-tree', () => {
+  registerIpcHandler('haptic:get-project-tree', () => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return [];
     return collectProjectTree(active.path, 150);
   });
 
-  ipcMain.handle('haptic:write-file', (_e, payload: { relativePath: string; content: string }) => {
+  registerIpcHandler('haptic:write-file', (_e, payload: { relativePath: string; content: string }) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder is open.' };
     const cleanRel = String(payload.relativePath || '').trim().replace(/^[/\\]+/, '');
@@ -1246,7 +1273,7 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('haptic:delete-file', (_e, payload: { relativePath: string }) => {
+  registerIpcHandler('haptic:delete-file', (_e, payload: { relativePath: string }) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder is open.' };
     const cleanRel = String(payload.relativePath || '').trim().replace(/^[/\\]+/, '');
@@ -1272,7 +1299,7 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('haptic:search-project', (_e, query: string) => {
+  registerIpcHandler('haptic:search-project', (_e, query: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     const q = String(query || '').trim().toLowerCase();
     if (!active || !q) return [];
@@ -1321,7 +1348,7 @@ function registerIpcHandlers(): void {
     return matches;
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:connect-provider',
     async (_e, payload: { id: ProviderId; apiKey?: string; baseUrl?: string }) => {
       const { id, apiKey, baseUrl } = payload;
@@ -1364,7 +1391,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:disconnect-provider', (_e, id: ProviderId) => {
+  registerIpcHandler('haptic:disconnect-provider', (_e, id: ProviderId) => {
     const p = state.providers[id];
     if (p) {
       p.connected = false;
@@ -1377,7 +1404,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:select-model', (_e, payload: { id: ProviderId; model: string }) => {
+  registerIpcHandler('haptic:select-model', (_e, payload: { id: ProviderId; model: string }) => {
     const p = state.providers[payload.id];
     if (p) {
       p.selectedModel = payload.model;
@@ -1386,13 +1413,13 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:toggle-failover', (_e, enabled: boolean) => {
+  registerIpcHandler('haptic:toggle-failover', (_e, enabled: boolean) => {
     state.autoFailover = Boolean(enabled);
     saveState();
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:toggle-agent', (_e, payload: { id: string; enabled: boolean }) => {
+  registerIpcHandler('haptic:toggle-agent', (_e, payload: { id: string; enabled: boolean }) => {
     const ag = state.agents.find((a) => a.id === payload.id);
     if (ag) {
       ag.enabled = payload.enabled;
@@ -1402,7 +1429,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:update-agent-model',
     (_e, payload: { id: string; preferredProvider?: ProviderId; preferredModel?: string }) => {
       const ag = state.agents.find((a) => a.id === payload.id);
@@ -1415,7 +1442,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:set-fallback-order', (_e, order: ProviderId[]) => {
+  registerIpcHandler('haptic:set-fallback-order', (_e, order: ProviderId[]) => {
     if (Array.isArray(order) && order.length > 0) {
       state.fallbackOrder = order;
       saveState();
@@ -1423,7 +1450,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:set-theme', (_e, theme: 'dark' | 'light') => {
+  registerIpcHandler('haptic:set-theme', (_e, theme: 'dark' | 'light') => {
     if (mainWindow && !mainWindow.isDestroyed() && process.platform === 'win32') {
       try {
         mainWindow.setTitleBarOverlay(
@@ -1438,7 +1465,7 @@ function registerIpcHandlers(): void {
     return true;
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:send-chat',
     async (
       _e,
@@ -1603,7 +1630,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:run-command',
     async (_e, payload: { command: string }) => {
       const active = state.projects.find((p) => p.id === state.activeProjectId);
@@ -1648,9 +1675,9 @@ function registerIpcHandlers(): void {
   );
 
   // ── Phase 4: Local Git Engine ──
-  ipcMain.handle('haptic:git-status', () => inspectGitStatus());
+  registerIpcHandler('haptic:git-status', () => inspectGitStatus());
 
-  ipcMain.handle('haptic:git-init', async () => {
+  registerIpcHandler('haptic:git-init', async () => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder.' };
     const res = await runGit(['init', '-b', 'main'], active.path);
@@ -1665,7 +1692,7 @@ function registerIpcHandlers(): void {
     };
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:git-stage',
     async (_e, payload: { filePath?: string; all?: boolean }) => {
       const active = state.projects.find((p) => p.id === state.activeProjectId);
@@ -1680,7 +1707,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:git-unstage', async (_e, filePath: string) => {
+  registerIpcHandler('haptic:git-unstage', async (_e, filePath: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder.' };
     const res = await runGit(['reset', 'HEAD', '--', filePath], active.path);
@@ -1691,7 +1718,7 @@ function registerIpcHandlers(): void {
     };
   });
 
-  ipcMain.handle('haptic:git-commit', async (_e, message: string) => {
+  registerIpcHandler('haptic:git-commit', async (_e, message: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder.' };
     const msg = String(message || '').trim();
@@ -1707,7 +1734,7 @@ function registerIpcHandlers(): void {
     };
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:git-diff',
     async (_e, payload: { filePath?: string; staged?: boolean }) => {
       const active = state.projects.find((p) => p.id === state.activeProjectId);
@@ -1740,7 +1767,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:git-checkout',
     async (_e, payload: { branch: string; create?: boolean }) => {
       const active = state.projects.find((p) => p.id === state.activeProjectId);
@@ -1760,7 +1787,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:git-set-remote', async (_e, remoteUrl: string) => {
+  registerIpcHandler('haptic:git-set-remote', async (_e, remoteUrl: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder.' };
     const clean = String(remoteUrl || '').trim();
@@ -1779,7 +1806,7 @@ function registerIpcHandlers(): void {
     };
   });
 
-  ipcMain.handle('haptic:git-pull', async () => {
+  registerIpcHandler('haptic:git-pull', async () => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder.' };
     const remoteRes = await runGit(['remote', 'get-url', 'origin'], active.path);
@@ -1795,7 +1822,7 @@ function registerIpcHandlers(): void {
     };
   });
 
-  ipcMain.handle('haptic:git-push', async () => {
+  registerIpcHandler('haptic:git-push', async () => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder.' };
     const cur = await inspectGitStatus();
@@ -1824,7 +1851,7 @@ function registerIpcHandlers(): void {
   });
 
   // ── Phase 4: GitHub API Integration (encrypted token) ──
-  ipcMain.handle('haptic:github-connect', async (_e, rawToken: string) => {
+  registerIpcHandler('haptic:github-connect', async (_e, rawToken: string) => {
     const token = String(rawToken || '').trim();
     if (!token) {
       return { ok: false, error: 'GitHub token is required.', snapshot: getSnapshot() };
@@ -1873,14 +1900,14 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('haptic:github-disconnect', () => {
+  registerIpcHandler('haptic:github-disconnect', () => {
     state.github = { connected: false };
     saveState();
     logActivity('info', 'security', 'Disconnected GitHub account');
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:github-list-repos', async () => {
+  registerIpcHandler('haptic:github-list-repos', async () => {
     const token = decryptGitHubToken();
     if (!token) return { ok: false, error: 'GitHub is not connected.', repos: [] };
     try {
@@ -1918,7 +1945,7 @@ function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:github-create-repo',
     async (
       _e,
@@ -1990,7 +2017,7 @@ function registerIpcHandlers(): void {
   );
 
   // ── Phase 5: Universal Plugin Engine & MCP IPC ──
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:plugin-connect',
     (_e, payload: { id: string; values: Record<string, string> }) => {
       const { id, values } = payload;
@@ -2013,7 +2040,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:plugin-disconnect', (_e, id: string) => {
+  registerIpcHandler('haptic:plugin-disconnect', (_e, id: string) => {
     stopMcpSession(id);
     if (state.plugins && state.plugins[id]) {
       delete state.plugins[id];
@@ -2023,7 +2050,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:plugin-add-custom', (_e, manifest: StoredCustomPlugin) => {
+  registerIpcHandler('haptic:plugin-add-custom', (_e, manifest: StoredCustomPlugin) => {
     const cleanId = String(manifest.name || '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -2053,7 +2080,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle('haptic:plugin-remove-custom', (_e, id: string) => {
+  registerIpcHandler('haptic:plugin-remove-custom', (_e, id: string) => {
     stopMcpSession(id);
     state.customPlugins = (state.customPlugins || []).filter((p) => p.id !== id);
     if (state.plugins?.[id]) delete state.plugins[id];
@@ -2062,7 +2089,7 @@ function registerIpcHandlers(): void {
     return getSnapshot();
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:mcp-start',
     async (_e, payload: { id: string; command: string; args: string[] }) => {
       const res = await startMcpSession(payload.id, payload.command, payload.args);
@@ -2074,13 +2101,13 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:mcp-stop', (_e, id: string) => {
+  registerIpcHandler('haptic:mcp-stop', (_e, id: string) => {
     stopMcpSession(id);
     logActivity('info', 'provider', `Stopped MCP server: ${id}`);
     return getSnapshot();
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:mcp-call-tool',
     async (_e, payload: { id: string; toolName: string; args?: Record<string, any> }) => {
       const sess = mcpSessions.get(payload.id);
@@ -2098,11 +2125,11 @@ function registerIpcHandlers(): void {
   );
 
   // ── Phase 6: Local Project Memory ──
-  ipcMain.handle('haptic:memory-list', (_e, projectKey: string) => {
+  registerIpcHandler('haptic:memory-list', (_e, projectKey: string) => {
     return state.memoryByProject?.[projectKey || 'global'] || [];
   });
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:memory-add',
     (
       _e,
@@ -2129,7 +2156,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:memory-delete',
     (_e, payload: { projectKey: string; id: string }) => {
       const key = payload.projectKey || 'global';
@@ -2141,7 +2168,7 @@ function registerIpcHandlers(): void {
   );
 
   // ── Phase 6: Git Worktree Isolation (for parallel agents) ──
-  ipcMain.handle('haptic:worktree-list', async () => {
+  registerIpcHandler('haptic:worktree-list', async () => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, worktrees: [] };
     const res = await runGit(['worktree', 'list', '--porcelain'], active.path);
@@ -2180,7 +2207,7 @@ function registerIpcHandlers(): void {
     return { ok: true, worktrees: items };
   });
 
-  ipcMain.handle('haptic:worktree-create', async (_e, agentId: string) => {
+  registerIpcHandler('haptic:worktree-create', async (_e, agentId: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder open.' };
     const check = await runGit(['rev-parse', '--is-inside-work-tree'], active.path);
@@ -2204,7 +2231,7 @@ function registerIpcHandlers(): void {
     return { ok: true, path: wtDir, branch };
   });
 
-  ipcMain.handle('haptic:worktree-remove', async (_e, wtPath: string) => {
+  registerIpcHandler('haptic:worktree-remove', async (_e, wtPath: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return { ok: false, error: 'No active project folder open.' };
     if (!isInsideActiveProject(wtPath)) {
@@ -2216,7 +2243,7 @@ function registerIpcHandlers(): void {
   });
 
   // ── Phase 6: Multi-Agent Pipeline Step Runner (with automatic failover) ──
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:orchestrator-run-step',
     async (
       _e,
@@ -2341,7 +2368,7 @@ function registerIpcHandlers(): void {
   const cloudUrl = HAPTIC_SUPABASE_URL;
   const cloudKey = HAPTIC_SUPABASE_PUBLISHABLE_KEY;
 
-  ipcMain.handle(
+  registerIpcHandler(
     'haptic:cloud-auth',
     async (_e, payload: { mode: 'signin' | 'signup'; email: string; password: string }) => {
       const email = String(payload.email || '').trim().toLowerCase();
@@ -2382,7 +2409,7 @@ function registerIpcHandlers(): void {
     }
   );
 
-  ipcMain.handle('haptic:cloud-signout', async () => {
+  registerIpcHandler('haptic:cloud-signout', async () => {
     const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken);
     if (accessToken) {
       try {
@@ -2400,7 +2427,7 @@ function registerIpcHandlers(): void {
 
   // Account session maintenance only. Haptic never uploads local projects, chats,
   // source files, provider credentials, or settings to the account backend.
-  ipcMain.handle('haptic:cloud-sync', async () => {
+  registerIpcHandler('haptic:cloud-sync', async () => {
     const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken);
     if (!refreshToken || !state.cloud?.userId) {
       return { ok: false, error: 'Sign in to your Haptic account first.', snapshot: getSnapshot() };
