@@ -38,7 +38,7 @@ const hapticApi = {
     userMessage: string;
     mode?: 'chat' | 'agent';
   }) => ipcRenderer.invoke('haptic:send-chat', payload),
-  runCommand: (payload: { command: string; approved?: boolean }) =>
+  runCommand: (payload: { command: string }) =>
     ipcRenderer.invoke('haptic:run-command', payload),
   gitStatus: () => ipcRenderer.invoke('haptic:git-status'),
   gitInit: () => ipcRenderer.invoke('haptic:git-init'),
