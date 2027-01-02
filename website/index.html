@@ -221,7 +221,7 @@
               <!-- Center Pane (switches by tab) -->
               <section class="ide-center">
                 <!-- Pane 1: Agent Workbench -->
-                <div class="sc-pane active" data-pane-content="agent">
+                <div class="sc-pane active" role="tabpanel" aria-label="Agent Workbench" data-pane-content="agent">
                   <div class="ide-tabs">
                     <span class="ide-tab active">index.html</span>
                     <span class="ide-tab">checkout.ts</span>
@@ -249,7 +249,7 @@
                 </div>
 
                 <!-- Pane 2: Live Preview -->
-                <div class="sc-pane" data-pane-content="preview">
+                <div class="sc-pane" role="tabpanel" aria-label="Live Preview" data-pane-content="preview" hidden>
                   <div class="pv-bar">
                     <span class="pv-pill">Code</span>
                     <span class="pv-url">file:///C:/Projects/alif-commerce/src/index.html</span>
@@ -277,7 +277,7 @@
                 </div>
 
                 <!-- Pane 3: Source Control -->
-                <div class="sc-pane" data-pane-content="git">
+                <div class="sc-pane" role="tabpanel" aria-label="Source Control" data-pane-content="git" hidden>
                   <div class="ide-tabs">
                     <span class="ide-tab active">Diff: src/index.html</span>
                     <span class="ide-tab">Branch: main</span>
@@ -301,7 +301,7 @@
                 </div>
 
                 <!-- Pane 4: Multi-Agent Pipeline -->
-                <div class="sc-pane" data-pane-content="pipeline">
+                <div class="sc-pane" role="tabpanel" aria-label="Multi-Agent Pipeline" data-pane-content="pipeline" hidden>
                   <div class="ide-tabs">
                     <span class="ide-tab active">Sequential Pipeline</span>
                     <span class="ide-tab">Git Worktrees</span>
@@ -621,7 +621,7 @@
                 <div class="da-head">
                   <span class="da-tag">WRITE FILE</span>
                   <span class="da-path">src/components/Navbar.tsx</span>
-                  <span class="da-state" id="demoActionState">Pending</span>
+                  <span class="da-state" id="demoActionState" aria-live="polite">Pending</span>
                 </div>
                 <div class="da-summary">Add responsive navigation header with theme toggle.</div>
                 <pre class="da-code"><code><span class="kw">export function</span> Navbar() {
@@ -663,7 +663,7 @@
               <button class="pf" data-cat="DevOps">DevOps</button>
               <button class="pf" data-cat="AI & Search">AI &amp; Search</button>
             </div>
-            <span class="plugin-count">Extensible JSON catalog + Custom MCP</span>
+            <span class="plugin-count" aria-live="polite">Extensible JSON catalog + Custom MCP</span>
           </div>
 
           <div class="plugin-grid reveal" id="pluginGrid">
