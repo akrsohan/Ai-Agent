@@ -112,6 +112,7 @@ interface StoredCloudConfig {
   supabaseUrl?: string;
   encryptedAnonKey?: string;
   plainAnonKey?: string;
+  // Legacy token fields are read once and migrated into the separate auth-session file.
   encryptedAccessToken?: string;
   plainAccessToken?: string;
   encryptedRefreshToken?: string;
@@ -120,6 +121,13 @@ interface StoredCloudConfig {
   userEmail?: string;
   lastSyncedAt?: string;
   error?: string;
+}
+
+interface StoredAuthSession {
+  encryptedAccessToken: string;
+  encryptedRefreshToken: string;
+  userId: string;
+  userEmail?: string;
 }
 
 interface PersistedState {
@@ -221,9 +229,35 @@ const DESTRUCTIVE_PATTERNS = [
 
 let mainWindow: BrowserWindow | null = null;
 let state: PersistedState;
+let authSession: StoredAuthSession | null = null;
 
 function getStatePath(): string {
   return path.join(app.getPath('userData'), 'haptic-state.json');
+}
+
+function getAuthSessionPath(): string {
+  return path.join(app.getPath('userData'), 'haptic-auth-session.json');
+}
+
+function loadAuthSession(): StoredAuthSession | null {
+  try {
+    if (!fs.existsSync(getAuthSessionPath())) return null;
+    const parsed = JSON.parse(fs.readFileSync(getAuthSessionPath(), 'utf-8')) as StoredAuthSession;
+    return parsed?.encryptedAccessToken && parsed?.encryptedRefreshToken && parsed?.userId ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAuthSession(session: StoredAuthSession | null): void {
+  const file = getAuthSessionPath();
+  if (!session) {
+    try { if (fs.existsSync(file)) fs.unlinkSync(file); } catch (error) { console.error('Could not clear Haptic auth session:', error); }
+    return;
+  }
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure OS credential storage is unavailable. Haptic cannot safely save your account session.');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(session), { encoding: 'utf-8', mode: 0o600 });
 }
 
 function createInitialState(): PersistedState {
@@ -271,6 +305,24 @@ function loadState(): PersistedState {
     if (fs.existsSync(file)) {
       const parsed = JSON.parse(fs.readFileSync(file, 'utf-8')) as Partial<PersistedState>;
       const base = createInitialState();
+      const legacyCloud = { ...(parsed.cloud || {}) };
+      const authFile = getAuthSessionPath();
+      if (!fs.existsSync(authFile) && legacyCloud.encryptedAccessToken && legacyCloud.encryptedRefreshToken && legacyCloud.userId) {
+        // One-time migration: keep the existing encrypted session, but move it out of the
+        // durable workspace state so the NSIS uninstaller can remove auth only.
+        try {
+          saveAuthSession({
+            encryptedAccessToken: legacyCloud.encryptedAccessToken,
+            encryptedRefreshToken: legacyCloud.encryptedRefreshToken,
+            userId: legacyCloud.userId,
+            userEmail: legacyCloud.userEmail,
+          });
+        } catch { /* Require a fresh sign-in if secure migration is unavailable. */ }
+      }
+      delete legacyCloud.encryptedAccessToken;
+      delete legacyCloud.plainAccessToken;
+      delete legacyCloud.encryptedRefreshToken;
+      delete legacyCloud.plainRefreshToken;
       return {
         ...base,
         ...parsed,
@@ -280,7 +332,7 @@ function loadState(): PersistedState {
         plugins: { ...(parsed.plugins || {}) },
         customPlugins: Array.isArray(parsed.customPlugins) ? parsed.customPlugins : [],
         memoryByProject: { ...(parsed.memoryByProject || {}) },
-        cloud: { ...(parsed.cloud || {}) },
+        cloud: legacyCloud,
       };
     }
   } catch {
@@ -747,9 +799,9 @@ function getSnapshot() {
     cloud: {
       configured: Boolean(state.cloud?.supabaseUrl && (state.cloud?.encryptedAnonKey || state.cloud?.plainAnonKey)),
       supabaseUrl: state.cloud?.supabaseUrl,
-      signedIn: Boolean(state.cloud?.userId && (state.cloud?.encryptedAccessToken || state.cloud?.plainAccessToken)),
-      userEmail: state.cloud?.userEmail,
-      userId: state.cloud?.userId,
+      signedIn: Boolean(authSession?.userId && authSession.encryptedRefreshToken),
+      userEmail: authSession?.userEmail || state.cloud?.userEmail,
+      userId: authSession?.userId,
       lastSyncedAt: state.cloud?.lastSyncedAt,
       error: state.cloud?.error,
     },
@@ -2365,16 +2417,14 @@ function registerIpcHandlers(): void {
     if (!safeStorage.isEncryptionAvailable()) {
       throw new Error('Secure OS credential storage is unavailable. Haptic cannot safely save your account session on this device.');
     }
-    state.cloud = {
-      ...state.cloud,
+    authSession = {
       encryptedAccessToken: safeStorage.encryptString(accessToken).toString('base64'),
-      plainAccessToken: undefined,
       encryptedRefreshToken: safeStorage.encryptString(refreshToken).toString('base64'),
-      plainRefreshToken: undefined,
-      userId: user?.id || state.cloud?.userId,
-      userEmail: user?.email || state.cloud?.userEmail,
-      error: undefined,
+      userId: user?.id || authSession?.userId || '',
+      userEmail: user?.email || authSession?.userEmail,
     };
+    saveAuthSession(authSession);
+    state.cloud = { ...state.cloud, userId: authSession.userId, userEmail: authSession.userEmail, error: undefined };
     saveState();
   };
 
@@ -2423,7 +2473,7 @@ function registerIpcHandlers(): void {
   );
 
   registerIpcHandler('haptic:cloud-signout', async () => {
-    const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken);
+    const accessToken = getCloudSecret(authSession?.encryptedAccessToken);
     if (accessToken) {
       try {
         await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/logout`, {
@@ -2432,6 +2482,8 @@ function registerIpcHandlers(): void {
         }, 10000);
       } catch { /* Local sign-out must still complete while offline. */ }
     }
+    authSession = null;
+    saveAuthSession(null);
     state.cloud = { supabaseUrl: cloudUrl, plainAnonKey: cloudKey };
     saveState();
     logActivity('info', 'security', 'Signed out from Haptic account');
@@ -2441,8 +2493,8 @@ function registerIpcHandlers(): void {
   // Account session maintenance only. Haptic never uploads local projects, chats,
   // source files, provider credentials, or settings to the account backend.
   registerIpcHandler('haptic:cloud-sync', async () => {
-    const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken);
-    if (!refreshToken || !state.cloud?.userId) {
+    const refreshToken = getCloudSecret(authSession?.encryptedRefreshToken);
+    if (!refreshToken || !authSession?.userId) {
       return { ok: false, error: 'Sign in to your Haptic account first.', snapshot: getSnapshot() };
     }
     try {
@@ -2526,6 +2578,7 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   state = loadState();
+  authSession = loadAuthSession();
   registerIpcHandlers();
   createWindow();
 
