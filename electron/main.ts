@@ -1368,7 +1368,7 @@ function registerIpcHandlers(): void {
 
       current.connected = true;
       if (id !== 'ollama' && apiKey) {
-        current.encryptedKey = encryptSecret(apiKey).encryptedKey;
+        current.encryptedKey = encryptSecret(apiKey.trim()).encryptedKey;
         current.plainFallbackKey = undefined;
       }
       current.baseUrl = targetUrl;
@@ -1378,12 +1378,6 @@ function registerIpcHandlers(): void {
       }
       current.lastValidatedAt = new Date().toISOString();
       current.error = undefined;
-
-      if (current.authType === 'apiKey' && apiKey) {
-        const enc = encryptSecret(apiKey.trim());
-        current.encryptedKey = enc.encryptedKey;
-        current.plainFallbackKey = enc.plainFallbackKey;
-      }
 
       saveState();
       logActivity('success', 'provider', `Connected ${id}`, `${validation.models.length} model(s) discovered`);
