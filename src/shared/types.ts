@@ -171,6 +171,14 @@ export interface ChatMessage {
   failoverFrom?: string;
 }
 
+export interface ChatConversation {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type AgentActionType = 'write_file' | 'delete_file' | 'run_command';
 
 export interface AgentAction {
@@ -355,6 +363,8 @@ export interface AppDataSnapshot {
   activeProjectId: string | null;
   providers: ConnectedProviderStatus[];
   chatsByProject: Record<string, ChatMessage[]>;
+  conversationsByProject: Record<string, ChatConversation[]>;
+  activeConversationByProject: Record<string, string>;
   activities: ActivityEvent[];
   agents: AgentRole[];
   autoFailover: boolean;

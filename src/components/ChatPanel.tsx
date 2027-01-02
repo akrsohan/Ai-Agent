@@ -8,6 +8,9 @@ import {
   RefreshCw,
   Download,
   Image as ImageIcon,
+  Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import {
   PROVIDERS,
@@ -15,6 +18,7 @@ import {
   type AgentActionResult,
   type AgentRole,
   type ChatMessage,
+  type ChatConversation,
   type ConnectedProviderStatus,
   type ProviderId,
 } from '../shared/types';
@@ -22,6 +26,8 @@ import { AgentActionCard } from './AgentActionCard';
 
 interface Props {
   messages: ChatMessage[];
+  conversations: ChatConversation[];
+  activeConversationId?: string;
   providers: ConnectedProviderStatus[];
   agents: AgentRole[];
   selectedProviderId: ProviderId;
@@ -40,6 +46,10 @@ interface Props {
   onToggleFailover: (enabled: boolean) => void;
   onOpenProviders: () => void;
   onSend: (text: string) => void;
+  onNewChat: () => void;
+  onSelectConversation: (id: string) => void;
+  onRenameConversation: (id: string, title: string) => void;
+  onDeleteConversation: (id: string) => void;
   onApplyAction: (action: AgentAction) => void;
   onRejectAction: (action: AgentAction) => void;
 }
@@ -173,6 +183,8 @@ const MessageContent: React.FC<{
 
 export const ChatPanel: React.FC<Props> = ({
   messages,
+  conversations,
+  activeConversationId,
   providers,
   agents,
   selectedProviderId,
@@ -191,6 +203,10 @@ export const ChatPanel: React.FC<Props> = ({
   onToggleFailover,
   onOpenProviders,
   onSend,
+  onNewChat,
+  onSelectConversation,
+  onRenameConversation,
+  onDeleteConversation,
   onApplyAction,
   onRejectAction,
 }) => {
@@ -230,8 +246,21 @@ export const ChatPanel: React.FC<Props> = ({
     }
   };
 
+  const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId);
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-rail">
+      {/* Local conversation history */}
+      <div className="flex h-[38px] shrink-0 items-center gap-1.5 border-b border-hairline px-2">
+        <select value={activeConversationId || ""} onChange={(event) => onSelectConversation(event.target.value)} aria-label="Chat history" className="min-w-0 flex-1 truncate rounded-[4px] border border-hairline bg-surface px-2 py-1 text-[10.5px] text-ink-primary">
+          {conversations.length === 0 && <option value="">No saved chats</option>}
+          {conversations.map((conversation) => <option key={conversation.id} value={conversation.id}>{conversation.title}</option>)}
+        </select>
+        <button type="button" onClick={onNewChat} title="New chat" aria-label="New chat" className="btn-secondary !h-[25px] !w-[27px] !p-0"><Plus size={13} /></button>
+        <button type="button" disabled={!activeConversation} title="Rename chat" aria-label="Rename chat" onClick={() => { if (!activeConversation) return; const next = window.prompt("Rename conversation", activeConversation.title); if (next?.trim()) onRenameConversation(activeConversation.id, next.trim()); }} className="btn-secondary !h-[25px] !w-[27px] !p-0"><Pencil size={11} /></button>
+        <button type="button" disabled={!activeConversation} title="Delete chat" aria-label="Delete chat" onClick={() => { if (activeConversation && window.confirm("Delete this conversation? This cannot be undone.")) onDeleteConversation(activeConversation.id); }} className="btn-secondary !h-[25px] !w-[27px] !p-0"><Trash2 size={11} /></button>
+      </div>
+      {/* Header */}
       {/* Header */}
       <div className="flex h-[34px] shrink-0 items-center justify-between gap-2 border-b border-hairline px-3">
         <div className="flex min-w-0 items-center gap-2">

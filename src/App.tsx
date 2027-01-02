@@ -228,6 +228,8 @@ export default function App() {
   const activeProject = data?.projects.find((p) => p.id === data.activeProjectId) || null;
   const projectKey = activeProject?.id || 'global';
   const messages = data?.chatsByProject[projectKey] || [];
+  const conversations = data?.conversationsByProject[projectKey] || [];
+  const activeConversationId = data?.activeConversationByProject[projectKey];
   const connectedProviders = data?.providers.filter((p) => p.connected) || [];
   const currentProviderStatus = data?.providers.find((p) => p.id === selectedProviderId);
 
@@ -685,6 +687,39 @@ export default function App() {
     return (
       <div className="flex h-screen items-center justify-center bg-canvas text-[12px] text-ink-muted">
         Loading Haptic...
+      </div>
+    );
+  }
+
+  if (!data.cloud.signedIn) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-10 text-ink-primary">
+        <div className="w-full max-w-[460px] space-y-5">
+          <div className="text-center">
+            <div className="text-[28px] font-semibold tracking-tight">Haptic</div>
+            <p className="mt-1 text-[12px] text-ink-muted">Sign in to continue to your local workspace.</p>
+          </div>
+          <CloudSettingsCard
+            cloud={data.cloud}
+            onAuth={async (mode, email, password) => {
+              const res = await window.haptic.cloudAuth({ mode, email, password });
+              setData(res.snapshot);
+              return { ok: res.ok, error: res.error, message: res.message };
+            }}
+            onSignOut={async () => {
+              setData(await window.haptic.cloudSignout());
+            }}
+            onSync={async () => {
+              const res = await window.haptic.cloudSync();
+              setData(res.snapshot);
+              return { ok: res.ok, error: res.error };
+            }}
+          />
+          <p className="text-center text-[10.5px] leading-relaxed text-ink-faint">
+            Your projects, conversations, provider credentials and settings remain stored locally on this computer.
+            Signing in does not upload your workspace.
+          </p>
+        </div>
       </div>
     );
   }
@@ -1277,6 +1312,8 @@ export default function App() {
                 >
                   <ChatPanel
                     messages={messages}
+                    conversations={conversations}
+                    activeConversationId={activeConversationId}
                     providers={data.providers}
                     agents={data.agents}
                     selectedProviderId={selectedProviderId}
@@ -1297,6 +1334,10 @@ export default function App() {
                     onToggleFailover={async (en) => setData(await window.haptic.toggleFailover(en))}
                     onOpenProviders={() => setView('providers')}
                     onSend={handleSendChat}
+                    onNewChat={async () => setData(await window.haptic.chatNew(projectKey))}
+                    onSelectConversation={async (conversationId) => setData(await window.haptic.chatSelect({ projectKey, conversationId }))}
+                    onRenameConversation={async (conversationId, title) => setData(await window.haptic.chatRename({ projectKey, conversationId, title }))}
+                    onDeleteConversation={async (conversationId) => setData(await window.haptic.chatDelete({ projectKey, conversationId }))}
                     onApplyAction={handleApplyAction}
                     onRejectAction={handleRejectAction}
                   />

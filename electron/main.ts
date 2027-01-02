@@ -53,6 +53,14 @@ interface ChatMessage {
   failoverFrom?: string;
 }
 
+interface StoredConversation {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ActivityEvent {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error';
@@ -112,6 +120,7 @@ interface StoredCloudConfig {
   supabaseUrl?: string;
   encryptedAnonKey?: string;
   plainAnonKey?: string;
+  // Legacy token fields are read once and migrated into the separate auth-session file.
   encryptedAccessToken?: string;
   plainAccessToken?: string;
   encryptedRefreshToken?: string;
@@ -122,11 +131,20 @@ interface StoredCloudConfig {
   error?: string;
 }
 
+interface StoredAuthSession {
+  encryptedAccessToken: string;
+  encryptedRefreshToken: string;
+  userId: string;
+  userEmail?: string;
+}
+
 interface PersistedState {
   projects: StoredProject[];
   activeProjectId: string | null;
   providers: Record<string, StoredProvider>;
   chatsByProject: Record<string, ChatMessage[]>;
+  conversationsByProject: Record<string, StoredConversation[]>;
+  activeConversationByProject: Record<string, string>;
   activities: ActivityEvent[];
   agents: AgentRole[];
   autoFailover: boolean;
@@ -221,9 +239,35 @@ const DESTRUCTIVE_PATTERNS = [
 
 let mainWindow: BrowserWindow | null = null;
 let state: PersistedState;
+let authSession: StoredAuthSession | null = null;
 
 function getStatePath(): string {
   return path.join(app.getPath('userData'), 'haptic-state.json');
+}
+
+function getAuthSessionPath(): string {
+  return path.join(app.getPath('userData'), 'haptic-auth-session.json');
+}
+
+function loadAuthSession(): StoredAuthSession | null {
+  try {
+    if (!fs.existsSync(getAuthSessionPath())) return null;
+    const parsed = JSON.parse(fs.readFileSync(getAuthSessionPath(), 'utf-8')) as StoredAuthSession;
+    return parsed?.encryptedAccessToken && parsed?.encryptedRefreshToken && parsed?.userId ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAuthSession(session: StoredAuthSession | null): void {
+  const file = getAuthSessionPath();
+  if (!session) {
+    try { if (fs.existsSync(file)) fs.unlinkSync(file); } catch (error) { console.error('Could not clear Haptic auth session:', error); }
+    return;
+  }
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Secure OS credential storage is unavailable. Haptic cannot safely save your account session.');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(session), { encoding: 'utf-8', mode: 0o600 });
 }
 
 function createInitialState(): PersistedState {
@@ -244,6 +288,8 @@ function createInitialState(): PersistedState {
     activeProjectId: null,
     providers,
     chatsByProject: {},
+    conversationsByProject: {},
+    activeConversationByProject: {},
     activities: [
       {
         id: crypto.randomUUID(),
@@ -271,6 +317,40 @@ function loadState(): PersistedState {
     if (fs.existsSync(file)) {
       const parsed = JSON.parse(fs.readFileSync(file, 'utf-8')) as Partial<PersistedState>;
       const base = createInitialState();
+      const legacyCloud = { ...(parsed.cloud || {}) };
+      const conversationsByProject = { ...(parsed.conversationsByProject || {}) } as Record<string, StoredConversation[]>;
+      const activeConversationByProject = { ...(parsed.activeConversationByProject || {}) } as Record<string, string>;
+      for (const [projectKey, messages] of Object.entries(parsed.chatsByProject || {})) {
+        if (!conversationsByProject[projectKey]?.length && Array.isArray(messages) && messages.length) {
+          const firstUserMessage = messages.find((message) => message.role === 'user')?.content || 'Previous conversation';
+          const conversationId = crypto.randomUUID();
+          conversationsByProject[projectKey] = [{
+            id: conversationId,
+            title: firstUserMessage.replace(/\s+/g, ' ').trim().slice(0, 56) || 'Previous conversation',
+            messages,
+            createdAt: messages[0]?.timestamp || new Date().toISOString(),
+            updatedAt: messages[messages.length - 1]?.timestamp || new Date().toISOString(),
+          }];
+          activeConversationByProject[projectKey] = conversationId;
+        }
+      }
+      const authFile = getAuthSessionPath();
+      if (!fs.existsSync(authFile) && legacyCloud.encryptedAccessToken && legacyCloud.encryptedRefreshToken && legacyCloud.userId) {
+        // One-time migration: keep the existing encrypted session, but move it out of the
+        // durable workspace state so the NSIS uninstaller can remove auth only.
+        try {
+          saveAuthSession({
+            encryptedAccessToken: legacyCloud.encryptedAccessToken,
+            encryptedRefreshToken: legacyCloud.encryptedRefreshToken,
+            userId: legacyCloud.userId,
+            userEmail: legacyCloud.userEmail,
+          });
+        } catch { /* Require a fresh sign-in if secure migration is unavailable. */ }
+      }
+      delete legacyCloud.encryptedAccessToken;
+      delete legacyCloud.plainAccessToken;
+      delete legacyCloud.encryptedRefreshToken;
+      delete legacyCloud.plainRefreshToken;
       return {
         ...base,
         ...parsed,
@@ -280,7 +360,9 @@ function loadState(): PersistedState {
         plugins: { ...(parsed.plugins || {}) },
         customPlugins: Array.isArray(parsed.customPlugins) ? parsed.customPlugins : [],
         memoryByProject: { ...(parsed.memoryByProject || {}) },
-        cloud: { ...(parsed.cloud || {}) },
+        cloud: legacyCloud,
+        conversationsByProject,
+        activeConversationByProject,
       };
     }
   } catch {
@@ -729,6 +811,8 @@ function getSnapshot() {
     activeProjectId: state.activeProjectId,
     providers,
     chatsByProject: state.chatsByProject,
+    conversationsByProject: state.conversationsByProject || {},
+    activeConversationByProject: state.activeConversationByProject || {},
     activities: state.activities,
     agents: state.agents,
     autoFailover: state.autoFailover,
@@ -747,9 +831,9 @@ function getSnapshot() {
     cloud: {
       configured: Boolean(state.cloud?.supabaseUrl && (state.cloud?.encryptedAnonKey || state.cloud?.plainAnonKey)),
       supabaseUrl: state.cloud?.supabaseUrl,
-      signedIn: Boolean(state.cloud?.userId && (state.cloud?.encryptedAccessToken || state.cloud?.plainAccessToken)),
-      userEmail: state.cloud?.userEmail,
-      userId: state.cloud?.userId,
+      signedIn: Boolean(authSession?.userId && authSession.encryptedRefreshToken),
+      userEmail: authSession?.userEmail || state.cloud?.userEmail,
+      userId: authSession?.userId,
       lastSyncedAt: state.cloud?.lastSyncedAt,
       error: state.cloud?.error,
     },
@@ -1491,14 +1575,23 @@ function registerIpcHandlers(): void {
       }
     ) => {
       const { projectKey, providerId, model, userMessage, mode = 'agent' } = payload;
-      const history = state.chatsByProject[projectKey] || [];
-      const userMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: 'user',
-        content: userMessage,
-        timestamp: new Date().toISOString(),
-      };
+      state.conversationsByProject ||= {};
+      state.activeConversationByProject ||= {};
+      const conversations = state.conversationsByProject[projectKey] || [];
+      const activeConversationId = state.activeConversationByProject[projectKey];
+      let conversation = conversations.find((item) => item.id === activeConversationId);
+      if (!conversation) {
+        const now = new Date().toISOString();
+        conversation = { id: crypto.randomUUID(), title: userMessage.replace(/\s+/g, ' ').trim().slice(0, 56) || 'New chat', messages: [], createdAt: now, updatedAt: now };
+        conversations.unshift(conversation);
+        state.activeConversationByProject[projectKey] = conversation.id;
+      }
+      const history = conversation.messages;
+      const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: userMessage, timestamp: new Date().toISOString() };
       history.push(userMsg);
+      conversation.updatedAt = userMsg.timestamp;
+      if (history.length === 1) conversation.title = userMessage.replace(/\s+/g, ' ').trim().slice(0, 56) || 'New chat';
+      state.conversationsByProject[projectKey] = conversations;
       state.chatsByProject[projectKey] = history;
       saveState();
 
@@ -1616,6 +1709,8 @@ function registerIpcHandlers(): void {
           model,
         };
         history.push(errMsg);
+        conversation.updatedAt = errMsg.timestamp;
+        if (state.activeConversationByProject[projectKey] === conversation.id) state.chatsByProject[projectKey] = history;
         saveState();
         return { ok: false, error: result.error, snapshot: getSnapshot() };
       }
@@ -1632,6 +1727,8 @@ function registerIpcHandlers(): void {
         failoverFrom,
       };
       history.push(assistantMsg);
+      conversation.updatedAt = assistantMsg.timestamp;
+      if (state.activeConversationByProject[projectKey] === conversation.id) state.chatsByProject[projectKey] = history;
       saveState();
       logActivity(
         'success',
@@ -2353,6 +2450,61 @@ function registerIpcHandlers(): void {
     }
   );
 
+  registerIpcHandler('haptic:chat-new', (_e, projectKey: string) => {
+    const key = String(projectKey || 'global');
+    state.conversationsByProject ||= {};
+    state.activeConversationByProject ||= {};
+    const now = new Date().toISOString();
+    const conversation: StoredConversation = {
+      id: crypto.randomUUID(), title: 'New chat', messages: [], createdAt: now, updatedAt: now,
+    };
+    state.conversationsByProject[key] = [conversation, ...(state.conversationsByProject[key] || [])];
+    state.activeConversationByProject[key] = conversation.id;
+    state.chatsByProject[key] = [];
+    saveState();
+    return getSnapshot();
+  });
+
+  registerIpcHandler('haptic:chat-select', (_e, payload: { projectKey: string; conversationId: string }) => {
+    const key = String(payload?.projectKey || 'global');
+    const conversation = (state.conversationsByProject?.[key] || []).find((item) => item.id === payload?.conversationId);
+    if (!conversation) return getSnapshot();
+    state.activeConversationByProject[key] = conversation.id;
+    state.chatsByProject[key] = conversation.messages;
+    saveState();
+    return getSnapshot();
+  });
+
+  registerIpcHandler('haptic:chat-rename', (_e, payload: { projectKey: string; conversationId: string; title: string }) => {
+    const list = state.conversationsByProject?.[String(payload?.projectKey || 'global')] || [];
+    const conversation = list.find((item) => item.id === payload?.conversationId);
+    if (conversation) {
+      const title = String(payload.title || '').trim().slice(0, 80);
+      if (title) conversation.title = title;
+      conversation.updatedAt = new Date().toISOString();
+      saveState();
+    }
+    return getSnapshot();
+  });
+
+  registerIpcHandler('haptic:chat-delete', (_e, payload: { projectKey: string; conversationId: string }) => {
+    const key = String(payload?.projectKey || 'global');
+    const list = state.conversationsByProject?.[key] || [];
+    state.conversationsByProject[key] = list.filter((item) => item.id !== payload?.conversationId);
+    if (state.activeConversationByProject?.[key] === payload?.conversationId) {
+      const next = state.conversationsByProject[key][0];
+      if (next) {
+        state.activeConversationByProject[key] = next.id;
+        state.chatsByProject[key] = next.messages;
+      } else {
+        delete state.activeConversationByProject[key];
+        state.chatsByProject[key] = [];
+      }
+    }
+    saveState();
+    return getSnapshot();
+  });
+
   // ── Phase 7: Safe Supabase Cloud Auth & Metadata Sync ──
   const getCloudSecret = (enc?: string): string | null => {
     try {
@@ -2365,16 +2517,14 @@ function registerIpcHandlers(): void {
     if (!safeStorage.isEncryptionAvailable()) {
       throw new Error('Secure OS credential storage is unavailable. Haptic cannot safely save your account session on this device.');
     }
-    state.cloud = {
-      ...state.cloud,
+    authSession = {
       encryptedAccessToken: safeStorage.encryptString(accessToken).toString('base64'),
-      plainAccessToken: undefined,
       encryptedRefreshToken: safeStorage.encryptString(refreshToken).toString('base64'),
-      plainRefreshToken: undefined,
-      userId: user?.id || state.cloud?.userId,
-      userEmail: user?.email || state.cloud?.userEmail,
-      error: undefined,
+      userId: user?.id || authSession?.userId || '',
+      userEmail: user?.email || authSession?.userEmail,
     };
+    saveAuthSession(authSession);
+    state.cloud = { ...state.cloud, userId: authSession.userId, userEmail: authSession.userEmail, error: undefined };
     saveState();
   };
 
@@ -2423,7 +2573,7 @@ function registerIpcHandlers(): void {
   );
 
   registerIpcHandler('haptic:cloud-signout', async () => {
-    const accessToken = getCloudSecret(state.cloud?.encryptedAccessToken);
+    const accessToken = getCloudSecret(authSession?.encryptedAccessToken);
     if (accessToken) {
       try {
         await fetchJsonWithTimeout(`${cloudUrl}/auth/v1/logout`, {
@@ -2432,6 +2582,8 @@ function registerIpcHandlers(): void {
         }, 10000);
       } catch { /* Local sign-out must still complete while offline. */ }
     }
+    authSession = null;
+    saveAuthSession(null);
     state.cloud = { supabaseUrl: cloudUrl, plainAnonKey: cloudKey };
     saveState();
     logActivity('info', 'security', 'Signed out from Haptic account');
@@ -2441,8 +2593,8 @@ function registerIpcHandlers(): void {
   // Account session maintenance only. Haptic never uploads local projects, chats,
   // source files, provider credentials, or settings to the account backend.
   registerIpcHandler('haptic:cloud-sync', async () => {
-    const refreshToken = getCloudSecret(state.cloud?.encryptedRefreshToken);
-    if (!refreshToken || !state.cloud?.userId) {
+    const refreshToken = getCloudSecret(authSession?.encryptedRefreshToken);
+    if (!refreshToken || !authSession?.userId) {
       return { ok: false, error: 'Sign in to your Haptic account first.', snapshot: getSnapshot() };
     }
     try {
@@ -2526,6 +2678,9 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   state = loadState();
+  authSession = loadAuthSession();
+  // Persist removal of legacy token fields after the one-time migration above.
+  saveState();
   registerIpcHandlers();
   createWindow();
 
