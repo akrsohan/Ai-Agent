@@ -326,7 +326,7 @@ function loadState(): PersistedState {
           const conversationId = crypto.randomUUID();
           conversationsByProject[projectKey] = [{
             id: conversationId,
-            title: firstUserMessage.replace(/\\s+/g, ' ').trim().slice(0, 56) || 'Previous conversation',
+            title: firstUserMessage.replace(/\s+/g, ' ').trim().slice(0, 56) || 'Previous conversation',
             messages,
             createdAt: messages[0]?.timestamp || new Date().toISOString(),
             updatedAt: messages[messages.length - 1]?.timestamp || new Date().toISOString(),
@@ -1582,7 +1582,7 @@ function registerIpcHandlers(): void {
       let conversation = conversations.find((item) => item.id === activeConversationId);
       if (!conversation) {
         const now = new Date().toISOString();
-        conversation = { id: crypto.randomUUID(), title: userMessage.replace(/\\s+/g, ' ').trim().slice(0, 56) || 'New chat', messages: [], createdAt: now, updatedAt: now };
+        conversation = { id: crypto.randomUUID(), title: userMessage.replace(/\s+/g, ' ').trim().slice(0, 56) || 'New chat', messages: [], createdAt: now, updatedAt: now };
         conversations.unshift(conversation);
         state.activeConversationByProject[projectKey] = conversation.id;
       }
@@ -1590,7 +1590,7 @@ function registerIpcHandlers(): void {
       const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: userMessage, timestamp: new Date().toISOString() };
       history.push(userMsg);
       conversation.updatedAt = userMsg.timestamp;
-      if (history.length === 1) conversation.title = userMessage.replace(/\\s+/g, ' ').trim().slice(0, 56) || 'New chat';
+      if (history.length === 1) conversation.title = userMessage.replace(/\s+/g, ' ').trim().slice(0, 56) || 'New chat';
       state.conversationsByProject[projectKey] = conversations;
       state.chatsByProject[projectKey] = history;
       saveState();
