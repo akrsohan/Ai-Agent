@@ -1,4 +1,5 @@
-import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell, clipboard } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell, clipboard, type IpcMainInvokeEvent } from 'electron';
+import { pathToFileURL } from 'url';
 import path from 'path';
 import fs from 'fs';
 import { exec, execFile, spawn, type ChildProcessWithoutNullStreams } from 'child_process';
@@ -284,10 +285,15 @@ function loadState(): PersistedState {
 function decryptGitHubToken(): string | null {
   try {
     const g = state.github;
-    if (g?.encryptedToken && safeStorage.isEncryptionAvailable()) {
-      return safeStorage.decryptString(Buffer.from(g.encryptedToken, 'base64'));
+    if (!safeStorage.isEncryptionAvailable()) return null;
+    if (g?.encryptedToken) return safeStorage.decryptString(Buffer.from(g.encryptedToken, 'base64'));
+    if (g?.plainFallbackToken) {
+      const legacyToken = g.plainFallbackToken;
+      g.encryptedToken = safeStorage.encryptString(legacyToken).toString('base64');
+      g.plainFallbackToken = undefined;
+      saveState();
+      return legacyToken;
     }
-    if (g?.plainFallbackToken) return g.plainFallbackToken;
   } catch {
     return null;
   }
@@ -313,10 +319,14 @@ function getPluginEnv(pluginId: string): Record<string, string> {
   if (!cfg?.secrets) return env;
   for (const [k, entry] of Object.entries(cfg.secrets)) {
     try {
-      if (entry.encrypted && safeStorage.isEncryptionAvailable()) {
+      if (!safeStorage.isEncryptionAvailable()) continue;
+      if (entry.encrypted) {
         env[k] = safeStorage.decryptString(Buffer.from(entry.encrypted, 'base64'));
       } else if (entry.plain) {
         env[k] = entry.plain;
+        entry.encrypted = safeStorage.encryptString(entry.plain).toString('base64');
+        entry.plain = undefined;
+        saveState();
       }
     } catch {
       // skip undecryptable field
@@ -659,19 +669,25 @@ function logActivity(
   return evt;
 }
 
-function encryptSecret(secret: string): { encryptedKey?: string; plainFallbackKey?: string } {
-  if (safeStorage.isEncryptionAvailable()) {
-    return { encryptedKey: safeStorage.encryptString(secret).toString('base64') };
+function encryptSecret(secret: string): { encryptedKey: string } {
+  if (!safeStorage.isEncryptionAvailable()) {
+    throw new Error('Secure OS credential storage is unavailable. Haptic will not save API keys in plaintext.');
   }
-  return { plainFallbackKey: secret };
+  return { encryptedKey: safeStorage.encryptString(secret).toString('base64') };
 }
 
 function decryptSecret(p: StoredProvider): string | null {
   try {
-    if (p.encryptedKey && safeStorage.isEncryptionAvailable()) {
-      return safeStorage.decryptString(Buffer.from(p.encryptedKey, 'base64'));
+    if (!safeStorage.isEncryptionAvailable()) return null;
+    if (p.encryptedKey) return safeStorage.decryptString(Buffer.from(p.encryptedKey, 'base64'));
+    // Migrate credentials saved by older Haptic versions without keeping a plaintext copy.
+    if (p.plainFallbackKey) {
+      const legacySecret = p.plainFallbackKey;
+      p.encryptedKey = safeStorage.encryptString(legacySecret).toString('base64');
+      p.plainFallbackKey = undefined;
+      saveState();
+      return legacySecret;
     }
-    if (p.plainFallbackKey) return p.plainFallbackKey;
   } catch {
     return null;
   }
@@ -733,12 +749,42 @@ function getSnapshot() {
   };
 }
 
-function isInsideActiveProject(targetPath: string): boolean {
+function resolveInsideActiveProject(targetPath: string): string | null {
   const active = state.projects.find((p) => p.id === state.activeProjectId);
-  if (!active) return false;
-  const resolvedRoot = path.resolve(active.path);
-  const resolvedTarget = path.resolve(targetPath);
-  return resolvedTarget === resolvedRoot || resolvedTarget.startsWith(resolvedRoot + path.sep);
+  if (!active || typeof targetPath !== 'string' || !targetPath.trim()) return null;
+  try {
+    const lexicalRoot = path.resolve(active.path);
+    const lexicalTarget = path.resolve(targetPath);
+    const lexicalRelative = path.relative(lexicalRoot, lexicalTarget);
+    if (lexicalRelative.startsWith('..' + path.sep) || lexicalRelative === '..' || path.isAbsolute(lexicalRelative)) return null;
+
+    const realRoot = fs.realpathSync(lexicalRoot);
+    let cursor = lexicalTarget;
+    const missing: string[] = [];
+    while (true) {
+      try {
+        // lstat detects symlinks, including dangling links, before a write can follow them.
+        fs.lstatSync(cursor);
+        const realCursor = fs.realpathSync(cursor);
+        const canonicalTarget = path.resolve(realCursor, ...missing.reverse());
+        const relative = path.relative(realRoot, canonicalTarget);
+        if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) return null;
+        return canonicalTarget;
+      } catch (error: any) {
+        if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') return null;
+        const parent = path.dirname(cursor);
+        if (parent === cursor) return null;
+        missing.unshift(path.basename(cursor));
+        cursor = parent;
+      }
+    }
+  } catch {
+    return null;
+  }
+}
+
+function isInsideActiveProject(targetPath: string): boolean {
+  return resolveInsideActiveProject(targetPath) !== null;
 }
 
 function collectProjectTree(rootDir: string, maxFiles = 150): string[] {
@@ -756,6 +802,7 @@ function collectProjectTree(rootDir: string, maxFiles = 150): string[] {
       if (IGNORED_DIRS.has(entry.name)) continue;
       const full = path.join(current, entry.name);
       const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+      if (entry.isSymbolicLink()) continue;
       if (entry.isDirectory()) {
         results.push(`${rel}/`);
         walk(full, depth + 1);
@@ -1111,8 +1158,9 @@ function registerIpcHandlers(): void {
   ipcMain.handle('haptic:list-files', (_e, dirPath?: string) => {
     const active = state.projects.find((p) => p.id === state.activeProjectId);
     if (!active) return [];
-    const target = dirPath ? path.resolve(dirPath) : path.resolve(active.path);
-    if (!isInsideActiveProject(target)) return [];
+    const requestedTarget = dirPath ? path.resolve(dirPath) : path.resolve(active.path);
+    const target = resolveInsideActiveProject(requestedTarget);
+    if (!target) return [];
     try {
       const entries = fs.readdirSync(target, { withFileTypes: true });
       return entries
@@ -1142,15 +1190,16 @@ function registerIpcHandlers(): void {
   });
 
   ipcMain.handle('haptic:read-file', (_e, filePath: string) => {
-    if (!isInsideActiveProject(filePath)) {
-      return { ok: false, error: 'Access denied: file is outside the active project folder.' };
+    const safePath = resolveInsideActiveProject(filePath);
+    if (!safePath) {
+      return { ok: false, error: 'Access denied: file is outside the active project folder or resolves through an unsafe symlink.' };
     }
     try {
-      const stat = fs.statSync(filePath);
+      const stat = fs.statSync(safePath);
       if (stat.size > 512 * 1024) {
         return { ok: false, error: 'File is larger than 512 KB (skipped to keep Haptic lightweight).' };
       }
-      const content = fs.readFileSync(filePath, 'utf-8');
+      const content = fs.readFileSync(safePath, 'utf-8');
       logActivity('info', 'file', `Read file: ${path.basename(filePath)}`);
       return { ok: true, content };
     } catch (err: any) {
@@ -1169,9 +1218,10 @@ function registerIpcHandlers(): void {
     if (!active) return { ok: false, error: 'No active project folder is open.' };
     const cleanRel = String(payload.relativePath || '').trim().replace(/^[/\\]+/, '');
     if (!cleanRel) return { ok: false, error: 'Invalid file path.' };
-    const targetPath = path.resolve(active.path, cleanRel);
-    if (!isInsideActiveProject(targetPath)) {
-      return { ok: false, error: 'Access denied: target path is outside the active project folder.' };
+    const requestedPath = path.resolve(active.path, cleanRel);
+    const targetPath = resolveInsideActiveProject(requestedPath);
+    if (!targetPath) {
+      return { ok: false, error: 'Access denied: target path is outside the active project folder or resolves through an unsafe symlink.' };
     }
     try {
       const existed = fs.existsSync(targetPath);
@@ -1201,9 +1251,10 @@ function registerIpcHandlers(): void {
     if (!active) return { ok: false, error: 'No active project folder is open.' };
     const cleanRel = String(payload.relativePath || '').trim().replace(/^[/\\]+/, '');
     if (!cleanRel) return { ok: false, error: 'Invalid file path.' };
-    const targetPath = path.resolve(active.path, cleanRel);
-    if (!isInsideActiveProject(targetPath)) {
-      return { ok: false, error: 'Access denied: target path is outside the active project folder.' };
+    const requestedPath = path.resolve(active.path, cleanRel);
+    const targetPath = resolveInsideActiveProject(requestedPath);
+    if (!targetPath) {
+      return { ok: false, error: 'Access denied: target path is outside the active project folder or resolves through an unsafe symlink.' };
     }
     try {
       if (!fs.existsSync(targetPath)) {
@@ -1239,6 +1290,7 @@ function registerIpcHandlers(): void {
       for (const entry of entries) {
         if (matches.length >= maxMatches) break;
         if (IGNORED_DIRS.has(entry.name)) continue;
+        if (entry.isSymbolicLink()) continue;
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) {
           walk(full, depth + 1);
@@ -1273,6 +1325,9 @@ function registerIpcHandlers(): void {
     'haptic:connect-provider',
     async (_e, payload: { id: ProviderId; apiKey?: string; baseUrl?: string }) => {
       const { id, apiKey, baseUrl } = payload;
+      if (id !== 'ollama' && !safeStorage.isEncryptionAvailable()) {
+        return { ok: false, error: 'Secure OS credential storage is unavailable. Haptic will not save API keys in plaintext.', snapshot: getSnapshot() };
+      }
       const targetUrl = (baseUrl || DEFAULT_BASE_URLS[id]).trim();
       const validation = await validateProvider(id, apiKey || null, targetUrl);
       const current = state.providers[id];
@@ -1285,6 +1340,10 @@ function registerIpcHandlers(): void {
       }
 
       current.connected = true;
+      if (id !== 'ollama' && apiKey) {
+        current.encryptedKey = encryptSecret(apiKey).encryptedKey;
+        current.plainFallbackKey = undefined;
+      }
       current.baseUrl = targetUrl;
       current.availableModels = validation.models;
       if (!validation.models.includes(current.selectedModel)) {
@@ -1546,21 +1605,31 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle(
     'haptic:run-command',
-    async (_e, payload: { command: string; approved?: boolean }) => {
+    async (_e, payload: { command: string }) => {
       const active = state.projects.find((p) => p.id === state.activeProjectId);
       const cwd = active ? active.path : app.getPath('home');
       const cmd = payload.command.trim();
       if (!cmd) return { ok: false, stdout: '', stderr: 'Empty command.' };
 
       const isDestructive = DESTRUCTIVE_PATTERNS.some((rx) => rx.test(cmd));
-      if (isDestructive && !payload.approved) {
-        logActivity('warning', 'security', `Blocked potentially destructive command pending approval`, cmd);
-        return {
-          ok: false,
-          needsApproval: true,
-          stdout: '',
-          stderr: 'This command looks potentially destructive. Please confirm before running.',
+      if (isDestructive) {
+        const options = {
+          type: 'warning' as const,
+          buttons: ['Cancel', 'Run command'],
+          defaultId: 0,
+          cancelId: 0,
+          noLink: true,
+          title: 'Confirm potentially destructive command',
+          message: 'This command may modify or delete data.',
+          detail: `Command: ${cmd}\nWorking directory: ${cwd}\nOnly continue if you understand the command and trust its source.`,
         };
+        const confirmation = mainWindow && !mainWindow.isDestroyed()
+          ? await dialog.showMessageBox(mainWindow, options)
+          : await dialog.showMessageBox(options);
+        if (confirmation.response !== 1) {
+          logActivity('warning', 'security', 'Potentially destructive command was cancelled', cmd);
+          return { ok: false, cancelled: true, stdout: '', stderr: 'Command cancelled by user.' };
+        }
       }
 
       logActivity('info', 'terminal', `Running command: ${cmd}`, cwd);
@@ -1760,6 +1829,9 @@ function registerIpcHandlers(): void {
     if (!token) {
       return { ok: false, error: 'GitHub token is required.', snapshot: getSnapshot() };
     }
+    if (!safeStorage.isEncryptionAvailable()) {
+      return { ok: false, error: 'Secure OS credential storage is unavailable. Haptic will not save your GitHub token in plaintext.', snapshot: getSnapshot() };
+    }
     try {
       const res = await fetchJsonWithTimeout(
         'https://api.github.com/user',
@@ -1785,7 +1857,7 @@ function registerIpcHandlers(): void {
       state.github = {
         connected: true,
         encryptedToken: enc.encryptedKey,
-        plainFallbackToken: enc.plainFallbackKey,
+        plainFallbackToken: undefined,
         username: res.json?.login,
         name: res.json?.name || res.json?.login,
         avatarUrl: res.json?.avatar_url,
@@ -1922,12 +1994,16 @@ function registerIpcHandlers(): void {
     'haptic:plugin-connect',
     (_e, payload: { id: string; values: Record<string, string> }) => {
       const { id, values } = payload;
+      const credentialValues = Object.values(values || {}).some((v) => String(v || '').trim());
+      if (credentialValues && !safeStorage.isEncryptionAvailable()) {
+        return { ok: false, error: 'Secure OS credential storage is unavailable. Haptic will not save plugin credentials in plaintext.', snapshot: getSnapshot() };
+      }
       const secrets: Record<string, { encrypted?: string; plain?: string }> = {};
       for (const [k, v] of Object.entries(values || {})) {
         const trimmed = String(v || '').trim();
         if (!trimmed) continue;
         const enc = encryptSecret(trimmed);
-        secrets[k] = { encrypted: enc.encryptedKey, plain: enc.plainFallbackKey };
+        secrets[k] = { encrypted: enc.encryptedKey };
       }
       if (!state.plugins) state.plugins = {};
       state.plugins[id] = { id, connected: true, secrets, error: undefined };
@@ -2379,8 +2455,26 @@ function createWindow(): void {
     },
   });
 
-  if (process.env.VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(process.env.VITE_DEV_SERVER_URL);
+  const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+  const productionEntry = pathToFileURL(path.join(__dirname, '..', 'dist', 'index.html')).href;
+  const isTrustedNavigation = (url: string) => {
+    try {
+      if (devServerUrl) return new URL(url).origin === new URL(devServerUrl).origin;
+      return url.split('#')[0] === productionEntry;
+    } catch {
+      return false;
+    }
+  };
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (!isTrustedNavigation(url)) event.preventDefault();
+  });
+  mainWindow.webContents.on('will-redirect', (event, url) => {
+    if (!isTrustedNavigation(url)) event.preventDefault();
+  });
+
+  if (devServerUrl) {
+    mainWindow.loadURL(devServerUrl);
   } else {
     mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   }
