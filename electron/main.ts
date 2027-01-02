@@ -53,6 +53,14 @@ interface ChatMessage {
   failoverFrom?: string;
 }
 
+interface StoredConversation {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ActivityEvent {
   id: string;
   type: 'info' | 'success' | 'warning' | 'error';
@@ -135,6 +143,8 @@ interface PersistedState {
   activeProjectId: string | null;
   providers: Record<string, StoredProvider>;
   chatsByProject: Record<string, ChatMessage[]>;
+  conversationsByProject: Record<string, StoredConversation[]>;
+  activeConversationByProject: Record<string, string>;
   activities: ActivityEvent[];
   agents: AgentRole[];
   autoFailover: boolean;
@@ -278,6 +288,8 @@ function createInitialState(): PersistedState {
     activeProjectId: null,
     providers,
     chatsByProject: {},
+    conversationsByProject: {},
+    activeConversationByProject: {},
     activities: [
       {
         id: crypto.randomUUID(),
@@ -306,6 +318,22 @@ function loadState(): PersistedState {
       const parsed = JSON.parse(fs.readFileSync(file, 'utf-8')) as Partial<PersistedState>;
       const base = createInitialState();
       const legacyCloud = { ...(parsed.cloud || {}) };
+      const conversationsByProject = { ...(parsed.conversationsByProject || {}) } as Record<string, StoredConversation[]>;
+      const activeConversationByProject = { ...(parsed.activeConversationByProject || {}) } as Record<string, string>;
+      for (const [projectKey, messages] of Object.entries(parsed.chatsByProject || {})) {
+        if (!conversationsByProject[projectKey]?.length && Array.isArray(messages) && messages.length) {
+          const firstUserMessage = messages.find((message) => message.role === 'user')?.content || 'Previous conversation';
+          const conversationId = crypto.randomUUID();
+          conversationsByProject[projectKey] = [{
+            id: conversationId,
+            title: firstUserMessage.replace(/\\s+/g, ' ').trim().slice(0, 56) || 'Previous conversation',
+            messages,
+            createdAt: messages[0]?.timestamp || new Date().toISOString(),
+            updatedAt: messages[messages.length - 1]?.timestamp || new Date().toISOString(),
+          }];
+          activeConversationByProject[projectKey] = conversationId;
+        }
+      }
       const authFile = getAuthSessionPath();
       if (!fs.existsSync(authFile) && legacyCloud.encryptedAccessToken && legacyCloud.encryptedRefreshToken && legacyCloud.userId) {
         // One-time migration: keep the existing encrypted session, but move it out of the
@@ -333,6 +361,8 @@ function loadState(): PersistedState {
         customPlugins: Array.isArray(parsed.customPlugins) ? parsed.customPlugins : [],
         memoryByProject: { ...(parsed.memoryByProject || {}) },
         cloud: legacyCloud,
+        conversationsByProject,
+        activeConversationByProject,
       };
     }
   } catch {
@@ -781,6 +811,8 @@ function getSnapshot() {
     activeProjectId: state.activeProjectId,
     providers,
     chatsByProject: state.chatsByProject,
+    conversationsByProject: state.conversationsByProject || {},
+    activeConversationByProject: state.activeConversationByProject || {},
     activities: state.activities,
     agents: state.agents,
     autoFailover: state.autoFailover,
@@ -1543,14 +1575,23 @@ function registerIpcHandlers(): void {
       }
     ) => {
       const { projectKey, providerId, model, userMessage, mode = 'agent' } = payload;
-      const history = state.chatsByProject[projectKey] || [];
-      const userMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: 'user',
-        content: userMessage,
-        timestamp: new Date().toISOString(),
-      };
+      state.conversationsByProject ||= {};
+      state.activeConversationByProject ||= {};
+      const conversations = state.conversationsByProject[projectKey] || [];
+      const activeConversationId = state.activeConversationByProject[projectKey];
+      let conversation = conversations.find((item) => item.id === activeConversationId);
+      if (!conversation) {
+        const now = new Date().toISOString();
+        conversation = { id: crypto.randomUUID(), title: userMessage.replace(/\\s+/g, ' ').trim().slice(0, 56) || 'New chat', messages: [], createdAt: now, updatedAt: now };
+        conversations.unshift(conversation);
+        state.activeConversationByProject[projectKey] = conversation.id;
+      }
+      const history = conversation.messages;
+      const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: userMessage, timestamp: new Date().toISOString() };
       history.push(userMsg);
+      conversation.updatedAt = userMsg.timestamp;
+      if (history.length === 1) conversation.title = userMessage.replace(/\\s+/g, ' ').trim().slice(0, 56) || 'New chat';
+      state.conversationsByProject[projectKey] = conversations;
       state.chatsByProject[projectKey] = history;
       saveState();
 
