@@ -68,9 +68,9 @@ declare global {
         userMessage: string;
         mode?: 'chat' | 'agent';
       }) => Promise<{ ok: boolean; error?: string; snapshot: AppDataSnapshot }>;
-      runCommand: (payload: { command: string; approved?: boolean }) => Promise<{
+      runCommand: (payload: { command: string }) => Promise<{
         ok: boolean;
-        needsApproval?: boolean;
+        cancelled?: boolean;
         stdout: string;
         stderr: string;
       }>;
