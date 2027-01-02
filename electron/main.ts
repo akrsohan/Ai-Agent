@@ -1709,6 +1709,8 @@ function registerIpcHandlers(): void {
           model,
         };
         history.push(errMsg);
+        conversation.updatedAt = errMsg.timestamp;
+        state.chatsByProject[projectKey] = history;
         saveState();
         return { ok: false, error: result.error, snapshot: getSnapshot() };
       }
@@ -1725,6 +1727,8 @@ function registerIpcHandlers(): void {
         failoverFrom,
       };
       history.push(assistantMsg);
+      conversation.updatedAt = assistantMsg.timestamp;
+      state.chatsByProject[projectKey] = history;
       saveState();
       logActivity(
         'success',
@@ -2445,6 +2449,61 @@ function registerIpcHandlers(): void {
       };
     }
   );
+
+  registerIpcHandler('haptic:chat-new', (_e, projectKey: string) => {
+    const key = String(projectKey || 'global');
+    state.conversationsByProject ||= {};
+    state.activeConversationByProject ||= {};
+    const now = new Date().toISOString();
+    const conversation: StoredConversation = {
+      id: crypto.randomUUID(), title: 'New chat', messages: [], createdAt: now, updatedAt: now,
+    };
+    state.conversationsByProject[key] = [conversation, ...(state.conversationsByProject[key] || [])];
+    state.activeConversationByProject[key] = conversation.id;
+    state.chatsByProject[key] = [];
+    saveState();
+    return getSnapshot();
+  });
+
+  registerIpcHandler('haptic:chat-select', (_e, payload: { projectKey: string; conversationId: string }) => {
+    const key = String(payload?.projectKey || 'global');
+    const conversation = (state.conversationsByProject?.[key] || []).find((item) => item.id === payload?.conversationId);
+    if (!conversation) return getSnapshot();
+    state.activeConversationByProject[key] = conversation.id;
+    state.chatsByProject[key] = conversation.messages;
+    saveState();
+    return getSnapshot();
+  });
+
+  registerIpcHandler('haptic:chat-rename', (_e, payload: { projectKey: string; conversationId: string; title: string }) => {
+    const list = state.conversationsByProject?.[String(payload?.projectKey || 'global')] || [];
+    const conversation = list.find((item) => item.id === payload?.conversationId);
+    if (conversation) {
+      const title = String(payload.title || '').trim().slice(0, 80);
+      if (title) conversation.title = title;
+      conversation.updatedAt = new Date().toISOString();
+      saveState();
+    }
+    return getSnapshot();
+  });
+
+  registerIpcHandler('haptic:chat-delete', (_e, payload: { projectKey: string; conversationId: string }) => {
+    const key = String(payload?.projectKey || 'global');
+    const list = state.conversationsByProject?.[key] || [];
+    state.conversationsByProject[key] = list.filter((item) => item.id !== payload?.conversationId);
+    if (state.activeConversationByProject?.[key] === payload?.conversationId) {
+      const next = state.conversationsByProject[key][0];
+      if (next) {
+        state.activeConversationByProject[key] = next.id;
+        state.chatsByProject[key] = next.messages;
+      } else {
+        delete state.activeConversationByProject[key];
+        state.chatsByProject[key] = [];
+      }
+    }
+    saveState();
+    return getSnapshot();
+  });
 
   // ── Phase 7: Safe Supabase Cloud Auth & Metadata Sync ──
   const getCloudSecret = (enc?: string): string | null => {
