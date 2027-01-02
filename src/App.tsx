@@ -228,6 +228,8 @@ export default function App() {
   const activeProject = data?.projects.find((p) => p.id === data.activeProjectId) || null;
   const projectKey = activeProject?.id || 'global';
   const messages = data?.chatsByProject[projectKey] || [];
+  const conversations = data?.conversationsByProject[projectKey] || [];
+  const activeConversationId = data?.activeConversationByProject[projectKey];
   const connectedProviders = data?.providers.filter((p) => p.connected) || [];
   const currentProviderStatus = data?.providers.find((p) => p.id === selectedProviderId);
 
@@ -1310,6 +1312,8 @@ export default function App() {
                 >
                   <ChatPanel
                     messages={messages}
+                    conversations={conversations}
+                    activeConversationId={activeConversationId}
                     providers={data.providers}
                     agents={data.agents}
                     selectedProviderId={selectedProviderId}
@@ -1330,6 +1334,10 @@ export default function App() {
                     onToggleFailover={async (en) => setData(await window.haptic.toggleFailover(en))}
                     onOpenProviders={() => setView('providers')}
                     onSend={handleSendChat}
+                    onNewChat={async () => setData(await window.haptic.chatNew(projectKey))}
+                    onSelectConversation={async (conversationId) => setData(await window.haptic.chatSelect({ projectKey, conversationId }))}
+                    onRenameConversation={async (conversationId, title) => setData(await window.haptic.chatRename({ projectKey, conversationId, title }))}
+                    onDeleteConversation={async (conversationId) => setData(await window.haptic.chatDelete({ projectKey, conversationId }))}
                     onApplyAction={handleApplyAction}
                     onRejectAction={handleRejectAction}
                   />
