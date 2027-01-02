@@ -766,7 +766,7 @@ function resolveInsideActiveProject(targetPath: string): string | null {
         // lstat detects symlinks, including dangling links, before a write can follow them.
         fs.lstatSync(cursor);
         const realCursor = fs.realpathSync(cursor);
-        const canonicalTarget = path.resolve(realCursor, ...missing.reverse());
+        const canonicalTarget = path.resolve(realCursor, ...missing);
         const relative = path.relative(realRoot, canonicalTarget);
         if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) return null;
         return canonicalTarget;
