@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import type {
   ActivityEvent,
+  ChatConversation,
   AgentWorktree,
   AppDataSnapshot,
   FileEntry,
@@ -61,6 +62,10 @@ declare global {
       }) => Promise<AppDataSnapshot>;
       setFallbackOrder: (order: ProviderId[]) => Promise<AppDataSnapshot>;
       setTheme: (theme: 'dark' | 'light') => Promise<boolean>;
+      chatNew: (projectKey: string) => Promise<AppDataSnapshot>;
+      chatSelect: (payload: { projectKey: string; conversationId: string }) => Promise<AppDataSnapshot>;
+      chatRename: (payload: { projectKey: string; conversationId: string; title: string }) => Promise<AppDataSnapshot>;
+      chatDelete: (payload: { projectKey: string; conversationId: string }) => Promise<AppDataSnapshot>;
       sendChat: (payload: {
         projectKey: string;
         providerId: ProviderId;
