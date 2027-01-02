@@ -31,6 +31,13 @@ const hapticApi = {
   }) => ipcRenderer.invoke('haptic:update-agent-model', payload),
   setFallbackOrder: (order: string[]) => ipcRenderer.invoke('haptic:set-fallback-order', order),
   setTheme: (theme: 'dark' | 'light') => ipcRenderer.invoke('haptic:set-theme', theme),
+  chatNew: (projectKey: string) => ipcRenderer.invoke('haptic:chat-new', projectKey),
+  chatSelect: (payload: { projectKey: string; conversationId: string }) =>
+    ipcRenderer.invoke('haptic:chat-select', payload),
+  chatRename: (payload: { projectKey: string; conversationId: string; title: string }) =>
+    ipcRenderer.invoke('haptic:chat-rename', payload),
+  chatDelete: (payload: { projectKey: string; conversationId: string }) =>
+    ipcRenderer.invoke('haptic:chat-delete', payload),
   sendChat: (payload: {
     projectKey: string;
     providerId: string;
